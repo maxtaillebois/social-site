@@ -106,42 +106,44 @@
     }, { threshold: .35 }).observe(bloc);
   });
 
-  /* Les publics : un seul choisi, au survol, au clic ou au clavier. Le point orange se pose sur le « i » de son premier mot. */
+  /* Les publics : un menu déroulant, et la phrase du public choisi. Sans JavaScript, la liste entière reste affichée. */
   tous('.publics').forEach(liste => {
-    const publics = [...liste.children];
-    const lettres = publics.map(p => {
-      const b = p.querySelector('button'), mot = b.textContent, n = mot.split(' ')[0].lastIndexOf('i');
-      const l = document.createElement('span');
-      l.className = 'pose-i'; l.textContent = 'i';
-      b.setAttribute('aria-label', mot);
-      b.replaceChildren(mot.slice(0, n), l, mot.slice(n + 1));
-      return l;
-    });
-    const point = document.createElement('li');
-    point.className = 'publics-point'; point.setAttribute('aria-hidden', 'true');
-    liste.append(point);
-    let choix = -1;
-    const poser = saut => {
-      const a = liste.getBoundingClientRect(), l = lettres[choix].getBoundingClientRect(), em = parseFloat(getComputedStyle(lettres[choix]).fontSize);
-      const x = l.left - a.left + em * .102, y = l.top - a.top + em * .115, avant = getComputedStyle(point).translate;
-      point.style.translate = `${x}px ${y}px`;
-      if (saut && !document.documentElement.classList.contains('calme') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        point.animate([{ translate: avant, transform: 'none' }, { transform: 'translateY(-16px)', offset: .5 }, { translate: `${x}px ${y}px`, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    const choix = [...liste.children].map(l => ({ nom: l.querySelector('span').textContent, phrase: l.querySelector('p').textContent }));
+    const fait = (balise, classe, attributs = {}) => { const e = document.createElement(balise); e.className = classe; Object.entries(attributs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    const bloc = fait('div', 'public'), titre = fait('p', 'public-titre', { id: 'public-titre' }), menu = fait('div', 'public-menu');
+    const bouton = fait('button', 'public-bouton', { type: 'button', id: 'public-bouton', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': 'public-liste', 'aria-labelledby': 'public-titre public-bouton' });
+    const options = fait('ul', 'public-liste', { id: 'public-liste', role: 'listbox', tabindex: '-1', 'aria-labelledby': 'public-titre' });
+    const phrase = fait('p', 'public-phrase', { 'aria-live': 'polite' });
+    titre.textContent = 'Vous êtes'; options.hidden = true;
+    choix.forEach((c, i) => { const o = fait('li', '', { role: 'option', id: `public-${i}` }); o.textContent = c.nom; options.append(o); });
+    let retenu = 0, vise = 0;
+    const viser = n => {
+      vise = (n + choix.length) % choix.length;
+      [...options.children].forEach((o, i) => o.classList.toggle('vise', i === vise));
+      options.setAttribute('aria-activedescendant', `public-${vise}`);
     };
-    const choisir = n => {
-      if (n === choix) return;
-      const saut = choix >= 0; choix = n;
-      publics.forEach((p, i) => { p.classList.toggle('choisi', i === n); p.querySelector('button').setAttribute('aria-expanded', String(i === n)); });
-      poser(saut);
+    const retenir = n => {
+      retenu = n; bouton.textContent = choix[n].nom; phrase.textContent = choix[n].phrase;
+      [...options.children].forEach((o, i) => o.setAttribute('aria-selected', String(i === n)));
     };
-    publics.forEach((p, i) => {
-      const b = p.querySelector('button');
-      sur(b, 'pointerenter', e => { if (e.pointerType === 'mouse') choisir(i); });
-      for (const type of ['click', 'focus']) sur(b, type, () => choisir(i));
+    const ouvrir = oui => {
+      options.hidden = !oui; bouton.setAttribute('aria-expanded', String(oui));
+      if (oui) { viser(retenu); options.focus({ preventScroll: true }); }
+    };
+    const fermer = () => { ouvrir(false); bouton.focus({ preventScroll: true }); };
+    sur(bouton, 'click', () => ouvrir(options.hidden));
+    sur(bouton, 'keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ouvrir(true); } });
+    sur(options, 'keydown', e => {
+      const va = { ArrowDown: vise + 1, ArrowUp: vise - 1, Home: 0, End: choix.length - 1 }[e.key];
+      if (va !== undefined) { e.preventDefault(); viser(va); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); retenir(vise); fermer(); }
+      else if (e.key === 'Escape') { e.preventDefault(); fermer(); }
     });
-    choisir(0);
-    new ResizeObserver(() => poser()).observe(liste);
-    document.fonts.ready.then(() => poser());
+    [...options.children].forEach((o, i) => { sur(o, 'pointermove', () => { if (vise !== i) viser(i); }); sur(o, 'click', () => { retenir(i); fermer(); }); });
+    sur(menu, 'focusout', e => { if (!menu.contains(e.relatedTarget)) ouvrir(false); });
+    sur(bouton, 'pointerdown', e => { if (!options.hidden) e.preventDefault(); });   // sinon la perte de focus fermerait puis rouvrirait
+    menu.append(bouton, options); bloc.append(titre, menu, phrase);
+    retenir(0); liste.replaceWith(bloc);
   });
 
   /* 3. La fiche de contact */
