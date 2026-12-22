@@ -30,7 +30,7 @@
   --bord: clamp(12px, 2vw, 28px);       /* marge entre un bloc fermé et le bord de l'écran */
   --dans: clamp(22px, 5vw, 76px);       /* marge intérieure des blocs */
   --rayon: 14px;
-  --haut-pied: clamp(24px, 4vw, 56px);
+  --haut-pied: clamp(20px, 2.4vw, 36px);
   --douce: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
@@ -61,14 +61,19 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
 
 /* ---------- Structure : page bleue et blocs clairs fermés ---------- */
-.large { padding: clamp(60px, 8.5vw, 124px) calc(var(--bord) + var(--dans)); max-width: 1520px; margin-inline: auto; }
-.bloc { margin-inline: var(--bord); border-radius: var(--rayon); padding: clamp(40px, 6vw, 88px) var(--dans); }
+.large { padding: clamp(40px, 4.6vw, 70px) calc(var(--bord) + var(--dans)); max-width: 1520px; margin-inline: auto; }
+.bloc { margin-inline: var(--bord); border-radius: var(--rayon); padding: clamp(32px, 4vw, 58px) var(--dans); }
 .bloc > .dedans { max-width: 1312px; margin-inline: auto; }
 .clair { --encre: var(--noir); --accent: var(--canard); --filet: rgba(15, 79, 92, .22); background: var(--blanc); color: var(--encre); }
 .voile { background: var(--voile); }
-.suite { margin-top: clamp(40px, 5vw, 72px); }
-.tete { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; margin-bottom: clamp(32px, 4vw, 60px); }
+.suite { margin-top: clamp(28px, 3vw, 44px); }
+.tete { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; margin-bottom: clamp(24px, 2.8vw, 40px); }
 .tete p { max-width: 48ch; }
+
+/* L'appel en bas de page : une seule ligne sur grand écran */
+.appel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(28px, 4vw, 64px); padding-bottom: 12px; }
+.appel p { flex: 1 1 340px; max-width: 60ch; }
+.large + .appel { padding-top: 0; }
 
 /* ---------- En-tête ---------- */
 .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 34px; padding: 20px calc(var(--bord) + var(--dans)); max-width: 1520px; margin-inline: auto; }
@@ -121,7 +126,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .equation span { display: block; }
 .equation i { font-style: normal; color: var(--orange); }
 .clair .equation i { color: #a8690f; }
-.obtenir { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 60px); margin-top: clamp(36px, 5vw, 68px); }
+.obtenir { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 60px); margin-top: clamp(28px, 3.2vw, 46px); }
 .obtenir b { display: block; color: var(--accent); font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
 
 /* ---------- Les quatre étapes (accueil) ---------- */
@@ -158,7 +163,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .missions summary h3 { font-size: clamp(25px, 2.7vw, 40px); }
 .missions summary::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--accent); transition: background .3s, border-color .3s, transform .4s var(--douce); }
 .missions details[open] summary::after { background: var(--orange); border-color: var(--orange); transform: scale(1.3); }
-.missions .corps { padding: 6px 0 44px; }
+.missions .corps { padding: 6px 0 34px; }
 @supports (interpolate-size: allow-keywords) {
   .missions { interpolate-size: allow-keywords; }
   .missions details::details-content { block-size: 0; overflow: hidden; transition: block-size .5s var(--douce), content-visibility .5s allow-discrete; }
@@ -252,7 +257,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .tete-page.seule { grid-template-columns: minmax(0, 1fr); }
 .filet + .missions { border-top: 0; }
 .filet + .regles { padding-top: 34px; }
-.tete-page h1 { font-size: clamp(32px, 4.6vw, 68px); }
+.tete-page h1 { font-size: clamp(32px, 3.8vw, 56px); }
 .prose { max-width: 70ch; display: flex; flex-direction: column; gap: 18px; }
 .prose h2 { font-size: clamp(24px, 2.4vw, 32px); margin-top: 18px; }
 .prose ul { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
