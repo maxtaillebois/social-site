@@ -106,44 +106,14 @@
     }, { threshold: .35 }).observe(bloc);
   });
 
-  /* Les publics : un menu déroulant, et la phrase du public choisi. Sans JavaScript, la liste entière reste affichée. */
-  tous('.publics').forEach(liste => {
-    const choix = [...liste.children].map(l => ({ nom: l.querySelector('span').textContent, phrase: l.querySelector('p').textContent }));
-    const fait = (balise, classe, attributs = {}) => { const e = document.createElement(balise); e.className = classe; Object.entries(attributs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
-    const bloc = fait('div', 'public'), titre = fait('p', 'public-titre', { id: 'public-titre' }), menu = fait('div', 'public-menu');
-    const bouton = fait('button', 'public-bouton', { type: 'button', id: 'public-bouton', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': 'public-liste', 'aria-labelledby': 'public-titre public-bouton' });
-    const options = fait('ul', 'public-liste', { id: 'public-liste', role: 'listbox', tabindex: '-1', 'aria-labelledby': 'public-titre' });
-    const phrase = fait('p', 'public-phrase', { 'aria-live': 'polite' });
-    titre.textContent = 'Vous êtes'; options.hidden = true;
-    choix.forEach((c, i) => { const o = fait('li', '', { role: 'option', id: `public-${i}` }); o.textContent = c.nom; options.append(o); });
-    let retenu = 0, vise = 0;
-    const viser = n => {
-      vise = (n + choix.length) % choix.length;
-      [...options.children].forEach((o, i) => o.classList.toggle('vise', i === vise));
-      options.setAttribute('aria-activedescendant', `public-${vise}`);
-    };
-    const retenir = n => {
-      retenu = n; bouton.textContent = choix[n].nom; phrase.textContent = choix[n].phrase;
-      [...options.children].forEach((o, i) => o.setAttribute('aria-selected', String(i === n)));
-    };
-    const ouvrir = oui => {
-      options.hidden = !oui; bouton.setAttribute('aria-expanded', String(oui));
-      if (oui) { viser(retenu); options.focus({ preventScroll: true }); }
-    };
-    const fermer = () => { ouvrir(false); bouton.focus({ preventScroll: true }); };
-    sur(bouton, 'click', () => ouvrir(options.hidden));
-    sur(bouton, 'keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); ouvrir(true); } });
-    sur(options, 'keydown', e => {
-      const va = { ArrowDown: vise + 1, ArrowUp: vise - 1, Home: 0, End: choix.length - 1 }[e.key];
-      if (va !== undefined) { e.preventDefault(); viser(va); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); retenir(vise); fermer(); }
-      else if (e.key === 'Escape') { e.preventDefault(); fermer(); }
-    });
-    [...options.children].forEach((o, i) => { sur(o, 'pointermove', () => { if (vise !== i) viser(i); }); sur(o, 'click', () => { retenir(i); fermer(); }); });
-    sur(menu, 'focusout', e => { if (!menu.contains(e.relatedTarget)) ouvrir(false); });
-    sur(bouton, 'pointerdown', e => { if (!options.hidden) e.preventDefault(); });   // sinon la perte de focus fermerait puis rouvrirait
-    menu.append(bouton, options); bloc.append(titre, menu, phrase);
-    retenir(0); liste.replaceWith(bloc);
+  /* Les publics : les cinq fils se tirent une fois, à l'affichage. Sans JavaScript ou sans animation, ils sont déjà en place. */
+  tous('.fils').forEach(fils => {
+    if (document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    fils.classList.add('attend');
+    new IntersectionObserver((l, veille) => {
+      if (!l[l.length - 1].isIntersecting) return;
+      veille.disconnect(); fils.classList.replace('attend', 'joue');
+    }, { threshold: .4 }).observe(fils);
   });
 
   /* 3. La fiche de contact */
