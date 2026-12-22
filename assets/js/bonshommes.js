@@ -1,0 +1,399 @@
+/* Les bonshommes de Social : Maxime et Adrien en pixels, dessinés par le code, sans image ni dépendance.
+   Usage : <canvas class="scene-pixels" data-scene="rouages" role="img" aria-label="…"></canvas>
+   - Chaque scène est une fonction de SCENES. Elle reçoit l'état : t (secondes), p (avancée dans l'écran, 0 à 1),
+     r (chemin parcouru au défilement, adouci), n (étape), mot (texte composé à l'imprimerie).
+   - Ajouter un personnage : une tête dans TETES, des couleurs dans TEINTES (Guillaume viendra ici).
+   - Animations coupées (interrupteur du menu ou préférence du système) : une seule image fixe est dessinée. */
+(() => {
+  const L = 200, H = 116, SOL = 110;               // taille d'une scène, en gros pixels
+  const NOIR = '#16262b', CANARD = '#0f4f5c', CANARD2 = '#2b7482', CLAIR = '#cfe0e3', ORANGE = '#eaa23a', OR2 = '#c27c1c',
+        BLANC = '#ffffff', GRIS = '#b2b2b2', GRIS2 = '#7f8a8d', BOIS = '#a9713f', BOIS2 = '#7d4f2a', BOIS3 = '#c98f57', PAPIER = '#f6f3ea';
+
+  const TETES = {
+    max: [
+      '.....h..hh.h........', '...hhHhhhHhhHh......', '..hHHhhHHHhhhHHh....', '.hHHHhHHHHHhHHHHh...', '.HHHHHHHHHHHHHHHHh..',
+      '.dHHHHdHLLLHLLHHHH..', '.dHHHdLLLLLLLLLLHd..', '.dHHdSLLLLLLLLLLLd..', '.dHHdSLLLLLLLLLLLL..', '.dHdSSSnnnSLLLnnnL..',
+      '.sSdSSSSSSSLLLSSSL..', 'sSLsSSSWESSSLLWESL..', 'sSLsSSSWESSSLLWESS..', 'sSsBSSSSSSSSLLLSSS..', '.sSBbSppSSSSLLLpSS..',
+      '..sBbbSSSSSsssSSSb..', '...BbbbrrrrrrrrrrB..', '...BbbrrrrrrrrrrrB..', '...BBbbrrWWWWWrrbB..', '...BBbbbrrmmmrrbb...',
+      '....BBbbbrrrrrbbb...', '....BBbbbbrrrbbb....', '.....BBbbbbbbbb.....', '.......BBBbbb.......'],
+    adr: [
+      '..........hhhhh.....', '.......hhhhHHhhhh...', '.....hhHHHhhHHHHhh..', '....hHHHHHHHhHHHHhh.', '...hHHHHHHHHHHHHHHh.',
+      '..hHHHHHHHHHHHHHHH..', '..dHHHHHdddHHHHdd...', '..dHHHddSLLLLLLLS...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..',
+      '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsBSSSSSSSLLLSSS..', '..sSBSSpSSSSLLLSSS..',
+      '...sBbSSSSSsssSSSb..', '....BbbSBbbbbbbBSb..', '....BbbbbSSSSSSbbb..', '....BbbbSSmmmmSbb...', '.....BbbbSSSSSSbb...',
+      '.....BbbbbbBBbbb....', '......BBbbbbbbb.....', '........BBbbb.......', '....................']
+  };
+  const PEAU = { S: '#efb594', L: '#fbcfb2', s: '#d18e6e', p: '#ee9f86', W: '#ffffff', m: '#a34a42' };
+  const TEINTES = {
+    max: { ...PEAU, H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
+           haut: '#31499a', haut2: '#22336f', haut3: '#4a66bf', bas: '#5b6b80', bas2: '#434f61', pied: '#5d3b22' },
+    adr: { ...PEAU, S: '#e9ab87', L: '#f6c6a6', H: '#6b4327', h: '#8f6038', d: '#472a17', n: '#3d2415', E: '#3a6485', b: '#5a3b28', B: '#3b2417', r: '#6b4327',
+           haut: '#2b3856', haut2: '#1c2640', haut3: '#465680', chemise: '#a9c8f2', bas: '#c7ac7f', bas2: '#a3895f', pied: '#7a4a26' }
+  };
+
+  /* ---------- outils de dessin ---------- */
+  const toile = (l, h) => { const c = document.createElement('canvas'); c.width = l; c.height = h; return c; };
+  const R = Math.round, borne = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), doux = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
+  const couche = toile(L, H), ombre = toile(L, H);
+  const c = couche.getContext('2d'), o = ombre.getContext('2d');
+  let g;                                            // contexte de la scène en cours
+  const pt = (x, y, l, h, teinte) => { c.fillStyle = teinte; c.fillRect(R(x), R(y), l, h); };
+  const ligne = (x0, y0, x1, y1, e, teinte) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1), d = e / 2;
+    for (let i = 0; i <= n; i++) pt(x0 + (x1 - x0) * i / n - d + .5, y0 + (y1 - y0) * i / n - d + .5, e, e, teinte);
+  };
+  const disque = (x, y, r, teinte) => { for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r + r * .6 - j * j)); if (w >= 0) pt(R(x) - w, R(y) + j, 2 * w + 1, 1, teinte); } };
+  const cercle = (x, y, r, teinte) => { for (let a = 0; a < 6.283; a += .5 / r) pt(x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, teinte); };
+  /* tout ce qui est dessiné dans fn reçoit un contour sombre d'un pixel */
+  const objet = (fn, bord = NOIR) => {
+    c.clearRect(0, 0, L, H); fn();
+    if (bord) {
+      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, L, H); o.drawImage(couche, 0, 0);
+      o.globalCompositeOperation = 'source-in'; o.fillStyle = bord; o.fillRect(0, 0, L, H);
+      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(ombre, x, y);
+    }
+    g.drawImage(couche, 0, 0);
+  };
+  const coude = (ax, ay, bx, by, l, sens) => {
+    let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
+    if (d > 2 * l) { bx = ax + dx / d * 2 * l; by = ay + dy / d * 2 * l; dx = bx - ax; dy = by - ay; d = 2 * l; }
+    const h = Math.sqrt(Math.max(l * l - d * d / 4, 0)) * sens;
+    return [(ax + bx) / 2 - dy / d * h, (ay + by) / 2 + dx / d * h, bx, by];
+  };
+
+  /* ---------- un bonhomme ----------
+     q : f sens du regard (1 droite, -1 gauche), hanche (hauteur au-dessus du sol), pieds [[dx,dy],[dx,dy]], main / main2 (absolues),
+         tenue ('labo', 'tablier'), penche (décalage du buste), tete [dx,dy], clin, chapeau */
+  const bonhomme = (qui, x, q = {}) => {
+    const T = TEINTES[qui], f = q.f || 1, sol = q.sol ?? SOL, hy = sol - (q.hanche ?? 24), pen = q.penche || 0;
+    const ex = x + pen, ey = hy - 18, labo = q.tenue === 'labo';
+    const M = labo ? ['#f4f7f8', '#c3d0d4', '#ffffff'] : [T.haut, T.haut2, T.haut3];
+    const pieds = q.pieds || [[-4, 0], [5, 0]];
+    const bras = (sx, sy, m, loin) => {
+      const [cx, cy, mx, my] = coude(sx, sy, m[0], m[1], 11, f * (q.coude ?? 1));
+      ligne(sx, sy, cx, cy, 6, M[1]); ligne(cx, cy, mx, my, 5, M[1]);
+      ligne(sx, sy, cx, cy, 4, loin ? M[1] : M[0]); ligne(cx, cy, mx, my, 3, loin ? M[1] : M[0]);
+      pt(mx - 2, my - 2, 4, 4, T.S); pt(mx - 2, my + 1, 4, 1, T.s);
+      return [mx, my];
+    };
+    const jambe = (dx, dy, loin) => {
+      const px = x + dx * f, py = sol + dy - 2, hx = x + (loin ? 2 : -2) * f;
+      const [cx, cy, bx, by] = coude(hx, hy, px, py, q.assis ? 13 : 11.4, -f);
+      ligne(hx, hy, cx, cy, 6, T.bas2); ligne(cx, cy, bx, by, 5, T.bas2);
+      if (!loin) { ligne(hx, hy, cx, cy, 4, T.bas); ligne(cx, cy, bx, by, 3, T.bas); }
+      pt(f > 0 ? bx - 2 : bx - 5, by - 1, 8, 3, T.pied); pt(f > 0 ? bx - 2 : bx - 5, by + 1, 8, 1, NOIR);
+    };
+    objet(() => {
+      bras(ex + 5 * f, ey + 2, q.main2 || [ex + 8 * f, hy + 3], true);
+      jambe(pieds[1][0], pieds[1][1], true); jambe(pieds[0][0], pieds[0][1], false);
+      /* buste */
+      for (let j = 0; j < 20; j++) {
+        const cx = mix(ex, x, j / 19), w = j < 2 ? 12 : j < 9 ? 15 : 13;
+        pt(cx - w / 2, ey - 1 + j, w, 1, M[0]);
+        pt(f > 0 ? cx - w / 2 : cx + w / 2 - 3, ey - 1 + j, 3, 1, M[1]);
+      }
+      const av = (d, y, l, h, t) => pt(f > 0 ? ex + d : ex - d - l, ey + y, l, h, t);   // vers l'avant du buste
+      if (qui === 'max') { av(-2, -1, 7, 2, T.haut3); if (labo) { av(0, 0, 5, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy, 13, 1, T.haut2); } }
+      else { av(-1, -1, 7, 12, T.chemise); av(2, 1, 1, 11, '#7fa3d6'); av(-2, 0, 2, 9, M[1]); av(6, 0, 1, 9, M[1]); av(1, 11, 3, 8, labo ? M[1] : T.haut2); }
+      if (labo) { pt(x - 7, hy + 1, 14, 9, M[0]); pt(f > 0 ? x - 7 : x + 4, hy + 1, 3, 9, M[1]); pt(x + (f > 0 ? 2 : -3), hy + 1, 1, 9, M[1]); av(-4, 7, 3, 1, ORANGE); }
+      if (q.tenue === 'tablier') { av(-3, 5, 10, 14, BOIS); av(-3, 5, 10, 1, BOIS3); pt(x - 5, hy, 11, 11, BOIS); pt(x - 5, hy + 10, 11, 1, BOIS2); av(0, 1, 1, 4, BOIS2); av(5, 1, 1, 4, BOIS2); av(0, 13, 5, 3, BOIS2); }
+      /* tête */
+      const [tx, ty] = q.tete || [0, 0], hx = R(ex + tx + (f > 0 ? -9 : -11)), hyy = R(ey - 21 + ty), map = TETES[qui];
+      pt(ex - 3 + tx, ey - 3, 7, 4, T.s);
+      map.forEach((rang, j) => [...rang].forEach((k, i) => {
+        if (k === '.') return;
+        if (q.clin && (k === 'E' || k === 'W') && (j === 11 || j === 12)) k = j === 12 ? 's' : 'S';
+        pt(hx + (f > 0 ? i : 20 - i), hyy + j, 1, 1, T[k]);
+      }));
+      if (q.chapeau) q.chapeau(hx, hyy, f);
+    });
+    let tenu;                                       // position réelle de la main, bras tendu compris
+    objet(() => { tenu = bras(ex - 4 * f, ey + 3, q.main || [ex - 7 * f, hy + 3], false); });
+    return tenu;
+  };
+  const clin = (t, d) => (t + d) % 4.3 < .16;
+  const marche = ph => { const a = Math.sin(ph), b = Math.cos(ph); return [[a * 8, -Math.max(0, b) * 4], [-a * 8, -Math.max(0, -b) * 4]]; };
+
+  /* ---------- accessoires ---------- */
+  const roue = (x, y, r, dents, a, t1, t2) => objet(() => {
+    for (let k = 0; k < dents; k++) { const b = a + k * 6.2832 / dents; ligne(x + Math.cos(b) * (r - 2), y + Math.sin(b) * (r - 2), x + Math.cos(b) * (r + 3), y + Math.sin(b) * (r + 3), r > 14 ? 4 : 3, t1); }
+    disque(x, y, r, t1); cercle(x, y, r - 1, t2); disque(x, y, R(r * .68), t2);
+    for (let k = 0; k < 5; k++) { const b = a + k * 1.2566; ligne(x, y, x + Math.cos(b) * r * .7, y + Math.sin(b) * r * .7, r > 14 ? 4 : 2, t1); }
+    disque(x, y, R(r * .24), t1); pt(x - 1, y - 1, 3, 3, NOIR);
+  });
+  const horloge = (x, y, h) => objet(() => {
+    disque(x, y, 13, BOIS); disque(x, y, 11, PAPIER);
+    for (let k = 0; k < 12; k++) pt(x + Math.cos(k * .5236) * 9, y + Math.sin(k * .5236) * 9, 1, 1, NOIR);
+    ligne(x, y, x + Math.sin(h) * 5, y - Math.cos(h) * 5, 2, CANARD); ligne(x, y, x + Math.sin(h * 12) * 8, y - Math.cos(h * 12) * 8, 1, NOIR); pt(x - 1, y - 1, 3, 3, ORANGE);
+  });
+  const parquet = (x0, x1, y = SOL) => { g.fillStyle = CANARD; g.fillRect(x0, y, x1 - x0, 2); };
+  const vapeur = (x, y, t, teinte = GRIS) => { g.fillStyle = teinte; for (let k = 0; k < 3; k++) { const v = (t * .5 + k / 3) % 1; if (v < .85) g.fillRect(R(x + Math.sin(v * 6 + k) * 2), R(y - v * 14), v < .5 ? 2 : 1, 2); } };
+  const casque = (hx, hy, f) => { pt(hx + (f > 0 ? 2 : 1), hy + 1, 17, 5, ORANGE); pt(hx + 5, hy - 1, 11, 3, ORANGE); pt(hx + (f > 0 ? 3 : 0), hy + 6, 18, 2, OR2); pt(hx + 9, hy - 2, 3, 7, '#ffc46b'); };
+  const lunettes = (hx, hy, f) => { for (const d of f > 0 ? [7, 14] : [2, 9]) { pt(hx + d - 1, hy + 10, 5, 1, NOIR); pt(hx + d - 1, hy + 13, 5, 1, NOIR); pt(hx + d - 2, hy + 11, 1, 2, NOIR); pt(hx + d + 3, hy + 11, 1, 2, NOIR); } };
+
+  /* alphabet de plomb, 3 × 5 */
+  const ABC = {};                                   // cinq rangées de trois bits par lettre
+  Object.entries({ A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
+    0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '-': '00700', '\'': '22000', '.': '00002', '&': '25257', '?': '61202' }).forEach(([k, v]) => ABC[k] = v);
+  const lettre = (k, x, y, teinte) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i, y + j, 1, 1, teinte); }); };
+
+  /* ---------- les scènes ---------- */
+  const SCENES = {
+    /* Accueil : la machine à retrouver le temps. Le défilement tourne la manivelle et remonte l'horloge. */
+    rouages(e) {
+      const a = e.r * .011, monte = borne(e.p * 2.1 - .95), hy = 66 - monte * 40 - 6;
+      parquet(4, 196);
+      objet(() => { pt(62, 40, 5, 70, BOIS2); pt(104, 26, 5, 84, BOIS2); pt(58, 106, 56, 4, BOIS); });
+      objet(() => { pt(150, 4, 4, 106, BOIS2); pt(122, 4, 60, 4, BOIS); pt(126, 8, 2, 4, GRIS2); pt(172, 8, 2, 4, GRIS2); });
+      objet(() => { ligne(127, 15, 127, hy - 13, 1, BOIS3); ligne(127, 12, 173, 12, 1, BOIS3); disque(127, 12, 3, GRIS); disque(173, 12, 3, GRIS); }, null);
+      horloge(127, hy, a * .35);
+      roue(64, 66, 22, 12, a, CANARD, CANARD2);
+      roue(98, 49, 13, 8, -a * 1.5 + .2, ORANGE, OR2);
+      roue(101, 81, 10, 7, -a * 1.72, GRIS, GRIS2);
+      const mx = 48 + Math.cos(a) * 8, my = 72 + Math.sin(a) * 8;
+      objet(() => { disque(48, 72, 4, GRIS2); ligne(48, 72, mx, my, 3, GRIS); pt(mx - 2, my - 2, 4, 4, BOIS); });
+      bonhomme('max', 26, { f: 1, main: [mx, my], main2: [mx + 1, my - 2], penche: 2 + Math.cos(a) * 2, pieds: [[-7, 0], [6, 0]], clin: clin(e.t, 0), coude: 1 });
+      const tire = Math.sin(a * 1.2) * 6, m1 = 58 + tire, m2 = 58 - tire;
+      objet(() => ligne(173, 14, 173, SOL - 3, 1, BOIS3), null);
+      objet(() => { cercle(177, SOL - 3, 4, BOIS3); cercle(177, SOL - 2, 5, BOIS2); }, null);
+      bonhomme('adr', 185, { f: -1, main: [173, m1 + 14], main2: [173, m2 + 6], penche: tire * .4, pieds: [[-7, 0], [6, 0]], clin: clin(e.t, 2), tete: [0, 0] });
+    },
+    /* Bas de l'accueil : la machine tourne, ils ont le temps d'un café. */
+    pause(e) {
+      const boit = (d) => doux(borne(Math.sin(e.t * .7 + d) * 3 - 1.6));
+      parquet(4, 196);
+      roue(26, 91, 12, 8, e.t * .5, CANARD, CANARD2); roue(46, 79, 7, 6, -e.t * .8, ORANGE, OR2);
+      objet(() => { pt(20, 98, 32, 12, BOIS); pt(20, 98, 32, 2, BOIS3); });
+      objet(() => { pt(64, 72, 112, 4, BOIS3); pt(64, 79, 112, 4, BOIS3); pt(68, 72, 3, 38, BOIS2); pt(168, 72, 3, 38, BOIS2); });
+      const un = (qui, x, f, d) => {
+        const b = boit(d), mx = x + f * mix(15, 11, b), my = mix(80, 63, b);
+        const [ux, uy] = bonhomme(qui, x, { f, hanche: 21, assis: true, pieds: [[12, 0], [16, 0]], main: [mx, my], main2: [x + f * 11, 86], clin: clin(e.t, d) || b > .8 });
+        objet(() => { pt(ux - 3, uy - 6, 6, 6, BLANC); pt(ux - 3, uy - 2, 6, 2, ORANGE); });
+        if (b < .3) vapeur(ux - 1, uy - 9, e.t + d);
+      };
+      objet(() => pt(62, 90, 116, 5, BOIS));
+      un('max', 92, 1, 0); un('adr', 148, -1, 2.6);
+      objet(() => { pt(117, 76, 7, 14, CANARD); pt(117, 80, 7, 2, CANARD2); pt(118, 72, 5, 4, ORANGE); });
+    },
+    /* Accompagnements : quatre briques, une par étape. */
+    briques(e) {
+      const v = e.v, n = Math.floor(v + .001), k = v - n, porte = k > .01;
+      const pos = [[62, 98], [92, 98], [77, 86], [77, 74]];
+      const teintes = [CANARD, CANARD2, ORANGE, OR2];
+      parquet(4, 196);
+      objet(() => { pt(40, 104, 76, 6, GRIS); pt(40, 104, 76, 2, '#d5d9da'); });
+      const brique = (x, y, i) => objet(() => { pt(x - 14, y - 6, 28, 11, teintes[i]); pt(x - 14, y - 6, 28, 2, i < 2 ? '#5f9ba7' : '#ffc46b'); lettre(String(i + 1), x - 1, y - 2, BLANC); });
+      for (let i = 0; i < Math.min(n, 4); i++) brique(...pos[i], i);
+      objet(() => { pt(160, 104, 34, 3, BOIS); pt(164, 107, 4, 3, BOIS2); pt(186, 107, 4, 3, BOIS2); });
+      for (let i = 3; i >= n + (porte ? 1 : 0); i--) brique(177, 98 - (3 - i) * 12, i);
+      const tr = e.t * 5, lisse = porte && k > .75;
+      bonhomme('max', 28, { f: 1, main: lisse ? [48 + Math.sin(tr * 2) * 4, 78] : [44, 84], main2: [42, 88], penche: lisse ? 3 : 0, clin: clin(e.t, 0), chapeau: casque, pieds: [[-6, 0], [6, 0]] });
+      objet(() => { const x = lisse ? 48 + Math.sin(tr * 2) * 4 : 44, y = lisse ? 78 : 84; pt(x + 1, y - 1, 4, 2, BOIS); pt(x + 5, y - 1, 8, 2, GRIS); pt(x + 7, y + 1, 5, 1, GRIS); });
+      if (porte && n < 4) {
+        const u = doux(borne(k / .7)), x = mix(158, pos[n][0] + 34, u), pose = doux(borne((k - .7) / .3));
+        const bx = mix(x - 15, pos[n][0], pose), by = mix(78, pos[n][1], pose);
+        bonhomme('adr', x, { f: -1, main: [bx + 8, by + 4], main2: [bx + 4, by + 5], pieds: u < 1 ? marche(k * 26) : [[-6, 0], [6, 0]], chapeau: casque, penche: -pose * 4, clin: clin(e.t, 2) });
+        brique(bx, by, n);
+      } else bonhomme('adr', 140, { f: -1, main: [130, n >= 4 ? 88 : 86], main2: n >= 4 ? [124, 58 + Math.sin(e.t * 8) * 2] : [127, 90], chapeau: casque, clin: clin(e.t, 2) });
+    },
+    /* Missions : le laboratoire. */
+    labo(e) {
+      const b = e.t * 1.6, verse = doux(borne(Math.sin(e.t * .8) * 2)), niveau = 4 + R(borne(e.p * 1.4 - .2) * 11);
+      parquet(4, 196);
+      const [vx, vy] = bonhomme('max', 50, { f: 1, tenue: 'labo', main: [68, 60 - verse * 3], main2: [70, 82], penche: verse * 2, chapeau: lunettes, clin: clin(e.t, 0) });
+      const secoue = Math.sin(e.t * 9) * (Math.sin(e.t * .8 + 2.4) > .2 ? 1.6 : 0);
+      const [wx, wy] = bonhomme('adr', 158, { f: -1, tenue: 'labo', main: [140 + secoue, 66], main2: [144, 82], chapeau: lunettes, clin: clin(e.t, 2) });
+      objet(() => { pt(56, 86, 92, 4, BOIS3); pt(56, 89, 92, 2, BOIS2); pt(60, 91, 4, 19, BOIS2); pt(140, 91, 4, 19, BOIS2); pt(64, 98, 76, 2, BOIS); });
+      /* bécher */
+      objet(() => { pt(76, 68, 18, 18, '#e8f3f5'); pt(77, 85 - niveau, 16, niveau, ORANGE); pt(77, 85 - niveau, 16, 1, '#ffd28c'); pt(74, 67, 22, 1, CLAIR); pt(78, 70, 1, 12, BLANC); });
+      g.fillStyle = '#ffe1ae'; for (let k = 0; k < 5; k++) { const w = (b * .5 + k * .37) % 1; g.fillRect(R(79 + k * 3), R(84 - w * (niveau - 1)), 1, 1); }
+      /* éprouvette tenue par Maxime */
+      objet(() => { ligne(vx - 1, vy - 3, vx + 6 + verse * 6, vy - 11 + verse * 11, 4, '#e8f3f5'); ligne(vx, vy - 4, vx + 3 + verse * 5, vy - 7 + verse * 8, 2, CANARD2); });
+      if (verse > .7) { g.fillStyle = CANARD2; for (let y = vy + 2; y < 84 - niveau; y += 3) g.fillRect(R(vx + 13), R(y + (e.t * 20) % 3), 2, 2); }
+      /* ballon sur le brûleur */
+      objet(() => { pt(112, 58, 5, 10, '#e8f3f5'); disque(114, 72, 7, '#e8f3f5'); for (let j = 1; j < 6; j++) { const w = Math.floor(Math.sqrt(44 - j * j)); pt(114 - w, 72 + j, 2 * w + 1, 1, CANARD2); } pt(110, 57, 9, 1, CLAIR); });
+      objet(() => { pt(106, 80, 17, 1, GRIS2); pt(107, 81, 1, 5, GRIS2); pt(121, 81, 1, 5, GRIS2); });
+      g.fillStyle = ORANGE; g.fillRect(113, R(82 - Math.abs(Math.sin(e.t * 9)) * 1.5), 3, 4);
+      vapeur(114, 54, e.t, GRIS); vapeur(116, 50, e.t + 1.3, CLAIR);
+      /* fiole d'Adrien */
+      objet(() => { const x = wx - 3, y = wy - 9; pt(x, y - 4, 4, 7, '#e8f3f5'); for (let j = 0; j < 8; j++) pt(x - j * .7, y + 3 + j, 4 + j * 1.4, 1, j > 2 ? ORANGE : '#e8f3f5'); });
+    },
+    /* Contact : l'atelier de composition. Les lettres tapées dans la fiche se posent en plomb. */
+    imprimerie(e) {
+      const mot = e.mot, n = Math.min(Math.floor(e.v), mot.length), ph = e.actif ? (e.t * 1.5) % 1 : 0, va = Math.sin(ph * Math.PI);
+      parquet(4, 196);
+      const casse = (x, s) => objet(() => { for (let j = 0; j < 14; j++) pt(x - 17 + s * j * .4, 90 - j, 34, 1, j % 5 === 0 ? BOIS2 : BOIS3); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) pt(x - 14 + i * 5 + s * j * 2, 87 - j * 5, 3, 2, (i + j) % 3 ? GRIS2 : NOIR); pt(x - 16, 91, 32, 3, BOIS); pt(x - 14, 94, 3, 16, BOIS2); pt(x + 11, 94, 3, 16, BOIS2); pt(x - 14, 101, 28, 2, BOIS2); });
+      const [lx, ly] = bonhomme('max', 30, { f: 1, tenue: 'tablier', main: [mix(48, 60, va), mix(80, 46, va)], main2: [mix(50, 46, va), 82], penche: va * 3, clin: clin(e.t, 0), tete: [0, 0] });
+      bonhomme('adr', 170, { f: -1, tenue: 'tablier', main: [mix(150, 136, 1 - va), mix(82, 50, e.actif ? 1 - va : 0)], main2: [148, 82], clin: clin(e.t, 2) });
+      casse(56, 1); casse(144, -1);
+      /* la forme : une ligne de caractères en plomb */
+      const pas = 6, larg = Math.max(mot.length, 1) * pas, x0 = R(100 - larg / 2);
+      objet(() => { pt(x0 - 4, 26, larg + 7, 12, BOIS2); pt(x0 - 3, 27, larg + 5, 10, NOIR); pt(98, 38, 4, 72, BOIS2); pt(90, 107, 20, 3, BOIS); });
+      objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 28; pt(x0 + i * pas, y, 5, 8, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 1, NOIR); } }, null);
+      if (va > .15 && e.actif) objet(() => { pt(lx + 1, ly - 6, 4, 6, '#d5dadb'); });
+    },
+    /* Équipe, Maxime : le télégraphe, pour celui qui fait passer les messages. */
+    telegraphe(e) {
+      const tape = e.anime ? (Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0) : 0;
+      parquet(30, 170);
+      objet(() => { pt(146, 22, 4, 88, BOIS2); pt(134, 28, 28, 3, BOIS); for (const x of [136, 146, 157]) pt(x, 24, 3, 4, GRIS); });
+      objet(() => { ligne(124, 79, 137, 26, 1, GRIS2); }, null);
+      g.fillStyle = GRIS2; for (let x = 158; x < 200; x++) g.fillRect(x, R(24 + Math.sin((x - 158) / 42 * 1.5) * 7), 1, 1);
+      if (tape) { g.fillStyle = ORANGE; const u = (e.t * 2) % 1; g.fillRect(R(160 + u * 36), R(23 + Math.sin(u * 1.3) * 7), 3, 3); }
+      objet(() => { pt(63, 70, 3, 28, BOIS2); pt(63, 95, 22, 4, BOIS); pt(65, 99, 3, 11, BOIS2); pt(81, 99, 3, 11, BOIS2); });
+      bonhomme('max', 76, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], main: [98, 77 + tape], main2: [90, 80], clin: clin(e.t, 0), penche: 1, tete: [0, tape * .6] });
+      objet(() => { pt(86, 84, 48, 4, BOIS3); pt(90, 88, 3, 22, BOIS2); pt(127, 88, 3, 22, BOIS2); });
+      objet(() => { pt(96, 81, 14, 3, BOIS2); pt(97, 78 + tape, 11, 2, ORANGE); pt(106, 80, 2, 2, GRIS); disque(122, 78, 4, CANARD2); pt(116, 82, 13, 2, BOIS2); });
+      const l = R(20 + (e.t * 4) % 10); objet(() => { pt(126, 78, 6, 2, PAPIER); pt(131, 79, 3, l, PAPIER); for (let k = 0; k < l - 3; k += 4) pt(132, 81 + k, 1, k % 8 ? 2 : 1, NOIR); });
+    },
+    /* Équipe, Adrien : il fait atterrir l'innovation. */
+    parachute(e) {
+      const u = doux(borne((e.p - .12) / .36)), y = mix(80, SOL, u), pose = u > .985, bal = pose ? 0 : Math.sin(e.t * 1.5) * 3, x = 100 + bal;
+      parquet(30, 170);
+      objet(() => { for (const [a, b] of [[62, 1], [138, -1]]) { pt(a - 3, 98, 6, 8, CANARD2); pt(a - 4, 106, 8, 4, BOIS); } pt(84, 108, 32, 2, ORANGE); }, null);
+      g.fillStyle = CLAIR; for (const [a, b, l] of [[34, 24, 20], [150, 40, 24], [44, 60, 14]]) { g.fillRect(a, R(b - u * 10), l, 4); g.fillRect(a + 4, R(b - 3 - u * 10), l - 9, 3); }
+      const vy = pose ? SOL - 14 : y - 64, vx = pose ? 146 : x;
+      if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, GRIS2); }, null);
+      objet(() => {
+        const r = pose ? 20 : 30, h = pose ? 9 : 14;
+        for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) { const q = Math.floor((i / w + 1) * 2.5); pt(vx + i, vy - h + j + (pose ? 5 : 0), 1, 1, q % 2 ? BLANC : ORANGE); } }
+      });
+      bonhomme('adr', x, { f: 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x + 14, 64 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x + 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
+    },
+    /* Règles du jeu : la salle des coffres. */
+    coffre(e) {
+      const a = e.r * .012;
+      parquet(4, 196);
+      objet(() => { pt(76, 26, 74, 84, GRIS2); pt(80, 30, 66, 80, '#97a2a5'); for (let k = 0; k < 6; k++) { pt(77, 34 + k * 13, 2, 2, NOIR); pt(147, 34 + k * 13, 2, 2, NOIR); } });
+      objet(() => { disque(113, 68, 31, CANARD); cercle(113, 68, 28, CANARD2); cercle(113, 68, 27, CANARD2); for (let k = 0; k < 8; k++) disque(113 + Math.cos(k * .785) * 24, 68 + Math.sin(k * .785) * 24, 1, CLAIR); });
+      objet(() => { for (let k = 0; k < 3; k++) { const b = a + k * 1.047; ligne(113 - Math.cos(b) * 15, 68 - Math.sin(b) * 15, 113 + Math.cos(b) * 15, 68 + Math.sin(b) * 15, 3, ORANGE); } cercle(113, 68, 13, ORANGE); cercle(113, 68, 14, OR2); disque(113, 68, 4, OR2); });
+      const m = [113 + Math.cos(a % 1.047 + 2.6) * 14, 68 + Math.sin(a % 1.047 + 2.6) * 14];
+      bonhomme('max', 82, { f: 1, main: [m[0], m[1]], main2: [m[0] + 4, m[1] - 7], penche: 1 + Math.sin(a * 3), clin: clin(e.t, 0), pieds: [[-7, 0], [6, 0]] });
+      const h = Math.sin(e.t * 1.4) * .6;
+      bonhomme('adr', 172, { f: -1, main: [162, 84 + h], main2: [157, 84 + h], clin: clin(e.t, 2) });
+      objet(() => { pt(148, 68 + h, 19, 15, BOIS3); pt(148, 68 + h, 19, 4, BOIS); pt(154, 74 + h, 7, 4, PAPIER); });
+      objet(() => { pt(161, 82 + h, 4, 4, TEINTES.adr.S); }, null);
+      objet(() => { pt(14, 60, 34, 50, BOIS); for (let k = 0; k < 3; k++) { pt(17, 64 + k * 15, 28, 12, BOIS3); pt(27, 69 + k * 15, 8, 2, NOIR); } });
+    },
+    /* Comment ce site est fait : le portrait au pixel. */
+    peintres(e) {
+      const map = TETES.max, tot = 24 * 20, n = Math.floor(borne(e.v / 100) * tot);
+      parquet(4, 196);
+      objet(() => { ligne(98, 20, 82, 109, 3, BOIS2); ligne(112, 20, 130, 109, 3, BOIS2); pt(76, 84, 60, 4, BOIS); });
+      objet(() => { pt(77, 24, 58, 60, BLANC); });
+      objet(() => { let k = 0; for (let j = 23; j >= 0; j--) for (let i = 0; i < 20; i++, k++) if (k < n) { const q = map[j][i]; pt(86 + i * 2, 30 + j * 2, 2, 2, q === '.' ? CLAIR : TEINTES.max[q]); } }, null);
+      const k = Math.min(n, tot - 1), px = 86 + (k % 20) * 2, py = 30 + (23 - Math.floor(k / 20)) * 2, fini = n >= tot;
+      const haut = borne((78 - py) / 48) * 22;
+      objet(() => { ligne(140, 109, 152, 58, 2, BOIS2); ligne(168, 109, 158, 58, 2, BOIS2); for (let j = 0; j < 5; j++) pt(142 + j * 2.2, 100 - j * 9, 25 - j * 4, 2, BOIS3); });
+      const main = fini ? [142, 74] : [Math.max(px + 14, 133), py + 4];
+      bonhomme('adr', 153, { f: -1, sol: R(SOL - haut), main, main2: [146, 84 - haut], clin: clin(e.t, 2) });
+      if (!fini) objet(() => { ligne(main[0], main[1], px + 3, py + 1, 1, BOIS); pt(px + 1, py, 3, 2, ORANGE); });
+      bonhomme('max', 34, { f: 1, main: [40, 88], main2: [48, 88], pieds: [[-5, 0], [7, 0]], clin: clin(e.t, 0), tete: [0, Math.sin(e.t * 1.5) * .6] });
+    },
+    /* Accessibilité : on pose la rampe à côté des marches. */
+    rampe(e) {
+      const u = doux(borne((e.p - .2) / .35)), a = mix(-1.35, -.37, u), x0 = 72, l = 84;
+      objet(() => { for (let k = 0; k < 4; k++) { pt(136 + k * 13, 99 - k * 9, 59 - k * 13, 11 + k * 9, k % 2 ? '#97a2a5' : GRIS); pt(136 + k * 13, 99 - k * 9, 59 - k * 13, 2, '#d5d9da'); } });
+      parquet(4, 196);
+      const x1 = x0 + Math.cos(a) * l, y1 = SOL - 2 + Math.sin(a) * l;
+      objet(() => { ligne(x0, SOL - 3, x1, y1 - 1, 5, ORANGE); ligne(x0, SOL - 5, x1, y1 - 3, 1, '#ffc46b'); });
+      const h = u < 1 ? .34 : .2, mx = x0 + Math.cos(a) * l * h, my = SOL - 3 + Math.sin(a) * l * h;
+      bonhomme('max', mx - 16, { f: 1, main: [mx, my], main2: [mx + 5, my - 4], hanche: u > .8 ? 19 : 24, pieds: [[-8, 0], [6, 0]], chapeau: casque, clin: clin(e.t, 0), penche: 3 });
+      bonhomme('adr', 28, { f: 1, main: [40, 72 - (u >= 1 && e.anime ? Math.abs(Math.sin(e.t * 5)) * 3 : 0)], main2: [44, 76], chapeau: casque, clin: clin(e.t, 2) });
+      objet(() => { pt(38, 66, 14, 10, PAPIER); pt(40, 69, 8, 1, CANARD); pt(40, 72, 6, 1, CANARD); }, NOIR);
+    },
+    /* Mentions légales : la plume et le tampon. */
+    scribes(e) {
+      const v = (e.t * .7) % 1, tape = e.anime ? doux(borne(Math.sin(v * 6.283) * 1.6)) : 0, ecrit = e.anime ? Math.sin(e.t * 6) * 3 : 0;
+      parquet(4, 196);
+      const [sx, sy] = bonhomme('max', 42, { f: 1, main: [62, mix(58, 73, tape)], main2: [56, 80], clin: clin(e.t, 0), penche: tape * 2 });
+      bonhomme('adr', 160, { f: -1, main: [142 + ecrit, 77], main2: [146, 80], clin: clin(e.t, 2), tete: [-1, 1] });
+      objet(() => { pt(48, 84, 104, 4, BOIS3); pt(48, 87, 104, 2, BOIS2); pt(54, 89, 5, 21, BOIS2); pt(141, 89, 5, 21, BOIS2); });
+      objet(() => { pt(54, 81, 18, 3, PAPIER); pt(76, 72, 18, 12, PAPIER); for (let k = 0; k < 4; k++) pt(76, 74 + k * 3, 18, 1, GRIS); });
+      objet(() => { pt(128, 81, 20, 3, PAPIER); pt(112, 78, 7, 6, CANARD); pt(114, 75, 3, 3, CANARD2); });
+      objet(() => { pt(sx - 1, sy - 2, 4, 5, BOIS); pt(sx - 4, sy + 3, 10, 3, ORANGE); });
+      objet(() => { ligne(140 + ecrit, 79, 146 + ecrit, 62, 1, GRIS); ligne(143 + ecrit, 70, 148 + ecrit, 58, 3, BLANC); });
+    },
+    /* Page introuvable : la lanterne et la carte. */
+    perdus(e) {
+      const ph = e.anime ? e.t * 5 : .8, h = Math.abs(Math.sin(ph)) * 1;
+      parquet(4, 196);
+      g.fillStyle = '#fbe6c4'; for (let j = -24; j <= 24; j++) { const w = Math.floor(Math.sqrt(576 - j * j)); g.fillRect(142 - w, 68 + j, 2 * w, 1); }
+      bonhomme('adr', 74, { f: 1, main: [92, 74], main2: [88, 72], pieds: marche(ph + 1), clin: clin(e.t, 2), tete: [0, 1] });
+      objet(() => { pt(85, 62, 20, 13, PAPIER); ligne(88, 71, 95, 66, 1, ORANGE); ligne(95, 66, 101, 70, 1, ORANGE); pt(100, 69, 2, 2, CANARD); pt(94, 62, 1, 13, GRIS); });
+      bonhomme('max', 122, { f: 1, main: [142, 60 - h], main2: [128, 86], pieds: marche(ph), clin: clin(e.t, 0) });
+      objet(() => { pt(141, 58 - h, 2, 4, GRIS2); pt(138, 62 - h, 8, 2, NOIR); pt(138, 64 - h, 8, 9, '#ffd06f'); pt(138, 73 - h, 8, 2, NOIR); pt(141, 67 - h, 2, 4, ORANGE); });
+    }
+  };
+
+  /* ---------- moteur ---------- */
+  const html = document.documentElement, systeme = matchMedia('(prefers-reduced-motion: reduce)');
+  let coupe = false; try { coupe = localStorage.getItem('social-animations') === 'coupees'; } catch (e) {}
+  const anime = () => !coupe && !systeme.matches;
+  const plombs = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, '\'').toUpperCase().replace(/[^A-Z0-9'.&? -]/g, '');
+  const scenes = [...document.querySelectorAll('canvas.scene-pixels')].filter(k => SCENES[k.dataset.scene]).map(k => {
+    k.width = L; k.height = H;
+    return { k, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, v: 0, n: 0, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
+  });
+  if (!scenes.length) return;
+
+  const tailler = () => scenes.forEach(s => {
+    const dpr = devicePixelRatio || 1, place = s.k.parentElement.clientWidth, max = +(s.k.dataset.max || 4);
+    const e = Math.max(Math.floor(Math.min(place / L, max) * dpr) / dpr, 1);
+    s.k.style.width = L * e + 'px'; s.k.style.height = H * e + 'px';
+  });
+  const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
+  const peindre = s => {
+    g = s.x; g.clearRect(0, 0, L, H);
+    const fixe = !anime();
+    if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.nom === 'briques' ? s.n : s.v; }
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+  };
+  let avant = 0, dernierY = scrollY, tourne = false;
+  const boucle = m => {
+    if (!anime() || !scenes.some(s => s.vu)) { tourne = false; return; }
+    requestAnimationFrame(boucle);
+    if (m - avant < 66) return;                    // quinze images par seconde, comme un vieux jeu
+    const d = Math.min((m - avant) / 1000, .2); avant = m;
+    const dy = scrollY - dernierY; dernierY = scrollY;
+    scenes.forEach(s => {
+      if (!s.vu) return;
+      s.t += d; s.cible += dy; s.r += (s.cible - s.r) * .28; avance(s);
+      if (s.nom === 'briques') s.v = s.v > s.n ? s.n : Math.min(s.n, s.v + d * .75);
+      if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
+      if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
+      peindre(s);
+    });
+  };
+  const lancer = () => { if (!tourne && anime()) { tourne = true; dernierY = scrollY; requestAnimationFrame(boucle); } };
+  const tout = () => { tailler(); scenes.forEach(s => { avance(s); peindre(s); }); lancer(); };
+  const veille = new IntersectionObserver(l => { l.forEach(x => { scenes.find(q => q.k === x.target).vu = x.isIntersecting; }); lancer(); }, { rootMargin: '60px' });
+  scenes.forEach(s => veille.observe(s.k));
+  addEventListener('resize', tout); systeme.addEventListener('change', tout);
+  tout();
+
+  /* L'interrupteur « Animations » du menu */
+  const bascule = document.querySelector('.bascule');
+  if (bascule) {
+    const dire = () => { bascule.setAttribute('aria-pressed', String(!coupe)); html.classList.toggle('calme', coupe); };
+    dire();
+    bascule.addEventListener('click', () => { coupe = !coupe; try { localStorage.setItem('social-animations', coupe ? 'coupees' : 'actives'); } catch (e) {} dire(); tout(); });
+  }
+
+  /* Accompagnements : l'étape lue pose sa brique */
+  const mur = scenes.find(s => s.nom === 'briques'), etapes = [...document.querySelectorAll('[data-etape]')];
+  if (mur && etapes.length) {
+    const lire = () => { let n = 0; etapes.forEach(e => { if (e.getBoundingClientRect().top < innerHeight * .62) n = +e.dataset.etape; }); if (n !== mur.n) { mur.n = n; if (!anime()) peindre(mur); } };
+    addEventListener('scroll', lire, { passive: true }); lire(); if (!anime()) peindre(mur);
+  }
+  /* Contact : ce que l'on tape est composé en plomb (rien ne quitte la page) */
+  const presse = scenes.find(s => s.nom === 'imprimerie');
+  if (presse) {
+    const defaut = presse.mot;
+    document.querySelectorAll('.fiche [data-plomb]').forEach(ch => ch.addEventListener('input', () => {
+      const m = plombs(ch.value).slice(-16) || defaut; if (m === presse.mot) return;
+      presse.v = m === defaut ? 0 : Math.max(0, Math.min(presse.v, m.length - 1)); presse.mot = m; presse.touche = presse.t; if (!anime()) peindre(presse);
+    }));
+  }
+  if (window.BONSHOMMES_TEST) window.BONSHOMMES_TEST({ scenes, peindre, SCENES });
+})();
