@@ -53,6 +53,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .evitement { position: absolute; left: 16px; top: -60px; background: var(--orange); color: var(--noir); padding: 10px 16px; z-index: 50; }
 .evitement:focus { top: 12px; }
 .ac { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px; } /* [à compléter] */
+.uni { white-space: nowrap; }
 .chapo { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.48; max-width: 58ch; }
 .petit { font-size: 15px; line-height: 1.45; }
 .pile { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
@@ -132,11 +133,22 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .mur h3 { color: inherit; font-size: clamp(23px, 2.1vw, 31px); }
 .mur p:last-child { margin-top: auto; }
 
-/* ---------- Une mission : l'humain, l'humain et l'IA, l'IA ---------- */
-.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-.trio > div { padding: 4px clamp(18px, 2.4vw, 36px) 8px; border-left: 1.5px solid var(--filet); }
-.trio > div:first-child { padding-left: 0; border-left: 0; }
-.trio h4 { font-family: var(--titre); font-weight: 500; font-size: 22px; line-height: 1.15; margin: 0 0 12px; color: var(--accent); }
+/* ---------- Une mission : l'humain, l'humain et l'IA, l'IA ----------
+   Repris des propositions : du bleu (l'humain) au jaune (l'IA), en dégradé là où ils travaillent ensemble.
+   Le filet du haut couvre la part de l'humain, celui du bas la part de l'IA : ils se chevauchent au milieu. */
+.probleme { display: flex; align-items: baseline; gap: 8px 32px; background: #0b3540; color: var(--blanc); border-radius: var(--rayon); padding: 20px clamp(20px, 2.4vw, 34px); margin-bottom: 26px; font-size: 20px; line-height: 1.45; }
+.probleme b { flex: none; color: var(--orange); font-family: var(--titre); font-weight: 500; font-size: 21px; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px clamp(14px, 1.6vw, 24px); --part-humain: #cfe0e3; }
+.clair .trio { --part-humain: var(--canard); }
+.trio::before, .trio::after { content: ""; height: 7px; border-radius: 4px; }
+.trio::before { grid-area: 1 / 1 / 2 / 3; background: var(--part-humain); }
+.trio::after { grid-area: 3 / 2 / 4 / 4; background: var(--orange); }
+.trio > div { grid-row: 2; color: var(--noir); border-radius: 18px; padding: 24px clamp(18px, 2vw, 30px) 30px; background: #e2ebeb; }
+.trio > div:nth-child(2) { background: linear-gradient(90deg, #d3e1e1, #f4d9a6); }
+.trio > div:nth-child(3) { background: #f9e7c6; }
+.trio h4 { font-family: var(--titre); font-weight: 500; font-size: 23px; line-height: 1.15; margin: 0 0 12px; color: var(--canard); }
+.trio > div:nth-child(2) h4 { color: #0b3540; }
+.trio > div:nth-child(3) h4 { color: #85560b; }
 .trio p + p { margin-top: 10px; }
 .mesure { margin-top: 28px; }
 .missions { border-top: 1.5px solid var(--filet); }
@@ -147,7 +159,6 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .missions summary::after { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--accent); transition: background .3s, border-color .3s, transform .4s var(--douce); }
 .missions details[open] summary::after { background: var(--orange); border-color: var(--orange); transform: scale(1.3); }
 .missions .corps { padding: 6px 0 44px; }
-.missions .probleme { max-width: 64ch; margin-bottom: 30px; font-size: 20px; }
 @supports (interpolate-size: allow-keywords) {
   .missions { interpolate-size: allow-keywords; }
   .missions details::details-content { block-size: 0; overflow: hidden; transition: block-size .5s var(--douce), content-visibility .5s allow-discrete; }
@@ -164,14 +175,60 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .conviction .grand { font-family: var(--titre); font-size: clamp(34px, 4.4vw, 66px); line-height: 1.04; color: var(--accent); }
 .conviction .grand span { display: block; }
 
-/* ---------- Accompagnement : la ligne de chaque étape est un rail ---------- */
-.etapes { list-style: none; }
-.etapes > li + li { margin-top: clamp(48px, 7vw, 96px); }
-.etape { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 34px; }
-.etape h2 { margin-bottom: 14px; }
-.etape dl { display: grid; gap: 14px; }
+/* ---------- Accompagnement : quatre volets numérotés ----------
+   Un volet ouvert prend toute la place, les autres se réduisent à leur numéro (bandes verticales sur
+   grand écran, lignes sur téléphone). Sans JavaScript, les quatre étapes se lisent l'une sous l'autre. */
+.volets { list-style: none; border-radius: 0 0 var(--rayon) var(--rayon); overflow: hidden; --bande: clamp(68px, 6.4vw, 92px); }
+.volets > li { --encre: var(--noir); --accent: var(--canard); --filet: rgba(15, 79, 92, .22); background: var(--blanc); color: var(--noir); }
+.volets > li:nth-child(2) { background: #cfe0e3; }
+.volets > li:nth-child(3) { background: #93bac2; --accent: var(--noir); }
+.volets > li:nth-child(4) { background: var(--orange); --accent: var(--noir); }
+.volets > li:nth-child(4) .issue { border-color: var(--noir); }
+.poignee { font-size: inherit; line-height: 1; letter-spacing: 0; }
+.ouvrir { font: inherit; color: var(--accent); background: none; border: 0; margin: 0; padding: 0 22px; width: 100%; min-height: 64px; display: flex; align-items: center; gap: 18px; text-align: left; position: relative; }
+.js .ouvrir { cursor: pointer; }
+.ouvrir b { font-weight: 500; font-size: 38px; min-width: 26px; text-align: center; }
+.ouvrir span { font-size: 24px; }
+.ouvrir:focus-visible { outline-offset: -5px; }
+.etape { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px clamp(28px, 4vw, 64px); padding: 34px clamp(22px, 3.4vw, 52px) 40px; }
+.etape .titre { font-family: var(--titre); font-size: clamp(30px, 3.5vw, 50px); line-height: 1.08; color: var(--accent); }
+.etape dl { display: grid; gap: 12px; }
 .etape dt { font-weight: 600; color: var(--accent); }
-.issue { margin-top: 26px; padding-top: 16px; border-top: 3px solid var(--orange); }
+.issue { margin-top: 22px; padding-top: 14px; border-top: 3px solid var(--orange); }
+.volets > li:nth-child(4) .bouton::before { background: var(--noir); }
+html:not(.js) .suivant { display: none; }
+/* Flèche sur le numéro qui suit le volet ouvert */
+.js .volets > .ouvert + li .ouvrir::after { content: ""; position: absolute; width: 11px; height: 11px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; }
+@media (min-width: 900px) {
+  .js .volets { display: flex; container-type: inline-size; }
+  .js .volets > li { flex: none; display: flex; width: var(--bande); overflow: hidden; transition: width .75s var(--douce); }
+  .js .volets > .ouvert { width: calc(100% - 3 * var(--bande)); }
+  .js .poignee { flex: none; width: var(--bande); }
+  .js .ouvrir { height: 100%; padding: 28px 0; flex-direction: column; gap: 22px; }
+  .js .ouvrir b { font-size: clamp(44px, 4.4vw, 62px); }
+  .js .ouvrir span { writing-mode: vertical-rl; transition: opacity .3s; }
+  .js .ouvert .ouvrir span { opacity: 0; }
+  .js .volet { flex: none; width: calc(100cqw - 4 * var(--bande)); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  .js .ouvert .volet { opacity: 1; visibility: visible; transition: opacity .45s .25s; }
+  .js .etape { padding-left: 14px; }
+  .js .volets > .ouvert + li .ouvrir::after { bottom: 30px; left: 50%; margin-left: -9px; transform: rotate(45deg); }
+  /* L'invitation : le numéro suivant s'avance sur le volet ouvert, puis se retire */
+  .js .volets.invite > .ouvert { width: calc(100% - 3 * var(--bande) - 46px); }
+  .js .volets.invite > .ouvert + li { width: calc(var(--bande) + 46px); }
+}
+@media (max-width: 899px) {
+  .js .volets > li { display: grid; grid-template-rows: 64px 0fr; transition: grid-template-rows .55s var(--douce); }
+  .js .volets > .ouvert { grid-template-rows: 64px 1fr; }
+  .js .volet { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .55s; }
+  .js .ouvert .volet { visibility: visible; transition: none; }
+  .js .ouvrir { height: 100%; }
+  .js .volets > .ouvert + li .ouvrir::after { right: 28px; top: 50%; margin-top: -9px; transform: rotate(135deg); }
+  .js .volets.invite > .ouvert + li { grid-template-rows: 82px 0fr; }
+  .etape { padding-top: 6px; }
+  .etape .titre { display: none; }
+  .etape .pile { display: contents; }
+  .etape .suivant { order: 1; justify-self: start; }
+}
 
 /* ---------- Équipe ---------- */
 .associes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(28px, 4vw, 64px); padding-top: 34px; }
@@ -255,9 +312,11 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
   .logo img { height: 72px; }
   .menu { gap: 4px 20px; }
   .ouverture .dedans, .tete, .conviction, .etape, .associes, .tete-page, .duo, .regles { grid-template-columns: minmax(0, 1fr); }
-  .trio { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .trio > div { padding: 18px 0 0; border-left: 0; border-top: 1.5px solid var(--filet); }
-  .trio > div:first-child { border-top: 1.5px solid var(--filet); }
+  .probleme { flex-direction: column; font-size: 18px; }
+  .trio { grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* empilées : le dégradé descend du bleu au jaune */
+  .trio::before, .trio::after { display: none; }
+  .trio > div { grid-row: auto; }
+  .trio > div:nth-child(2) { background: linear-gradient(180deg, #d3e1e1, #f4d9a6); }
   .missions summary { grid-template-columns: minmax(0, 1fr) 22px; }
   .missions summary p { grid-column: 1; }
   .missions summary::after { grid-column: 2; grid-row: 1; }

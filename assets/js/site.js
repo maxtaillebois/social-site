@@ -1,6 +1,7 @@
 /* Site Social. Petites interactions, sans dépendance. Sans ce fichier, tout le contenu reste lisible.
    1. Menu : un point orange glisse d'un lien à l'autre.
-   2. Fiche de contact : contrôle des champs, puis ouverture de la messagerie (ou envoi vers data-endpoint).
+   2. Accompagnement : quatre volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
+   3. Fiche de contact : contrôle des champs, puis ouverture de la messagerie (ou envoi vers data-endpoint).
    Les bonshommes en pixels sont dans bonshommes.js. */
 (() => {
   const sur = (cible, type, fn, opt) => cible.addEventListener(type, fn, opt);
@@ -29,7 +30,41 @@
     viser(courant);
   }
 
-  /* 2. La fiche de contact */
+  /* 2. Les volets numérotés */
+  tous('.volets').forEach(bloc => {
+    const volets = [...bloc.children];
+    const rail = document.querySelector('[data-scene="draisine"]');
+    const calme = () => document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = false, rappels = 0, minuteur;
+    /* L'invitation revient trois fois au plus, tant que le lecteur n'a rien touché */
+    const inviter = delai => {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => {
+        if (!visible || calme() || rappels >= 3) return;
+        rappels++;
+        bloc.classList.add('invite');
+        setTimeout(() => bloc.classList.remove('invite'), 700);
+        inviter(4500);
+      }, delai);
+    };
+    const ouvrir = (n, choisi) => {
+      volets.forEach((v, i) => { v.classList.toggle('ouvert', i === n); v.querySelector('.ouvrir').setAttribute('aria-expanded', String(i === n)); });
+      if (!choisi) return;
+      rappels = 3; clearTimeout(minuteur); bloc.classList.remove('invite');
+      if (rail) rail.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
+      /* Sur téléphone, le volet du dessus se referme : on ramène le nouveau en haut de l'écran s'il en est sorti */
+      setTimeout(() => { const y = volets[n].getBoundingClientRect().top; if (y < 0) scrollBy({ top: y - 12, behavior: calme() ? 'auto' : 'smooth' }); }, 600);
+    };
+    volets.forEach((v, i) => {
+      sur(v.querySelector('.ouvrir'), 'click', () => ouvrir(i, true));
+      const suivant = v.querySelector('.suivant');
+      if (suivant) sur(suivant, 'click', () => { ouvrir(i + 1, true); volets[i + 1].querySelector('.ouvrir').focus({ preventScroll: true }); });
+    });
+    ouvrir(0);
+    new IntersectionObserver(l => { visible = l[l.length - 1].isIntersecting; if (visible) inviter(1800); else clearTimeout(minuteur); }, { threshold: .35 }).observe(bloc);
+  });
+
+  /* 3. La fiche de contact */
   tous('form.fiche').forEach(fiche => {
     const retour = fiche.querySelector('.retour-fiche');
     sur(fiche, 'submit', async ev => {
