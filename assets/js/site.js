@@ -106,6 +106,21 @@
     }, { threshold: .35 }).observe(bloc);
   });
 
+  /* La rue des publics : un seul allumé, au survol, au clic ou au clavier. Le dernier choisi reste affiché. */
+  tous('.publics').forEach(liste => {
+    const publics = [...liste.children], rue = liste.closest('section').querySelector('canvas.scene-pixels');
+    const choisir = n => {
+      publics.forEach((p, i) => { p.classList.toggle('choisi', i === n); p.querySelector('button').setAttribute('aria-expanded', String(i === n)); });
+      if (rue) rue.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
+    };
+    publics.forEach((p, i) => {
+      sur(p, 'pointerenter', e => { if (e.pointerType === 'mouse') choisir(i); });
+      for (const type of ['click', 'focus']) sur(p.querySelector('button'), type, () => choisir(i));
+    });
+    if (rue) sur(rue, 'batiment', e => choisir(e.detail - 1));
+    choisir(0);
+  });
+
   /* 3. La fiche de contact */
   tous('form.fiche').forEach(fiche => {
     const retour = fiche.querySelector('.retour-fiche');

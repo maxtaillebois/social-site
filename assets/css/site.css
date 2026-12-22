@@ -181,9 +181,17 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* ---------- Publics ---------- */
-.publics { list-style: none; }
-.publics li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 6px 48px; align-items: baseline; padding: 18px 0; border-top: 1.5px solid var(--filet); }
-.publics b { font-family: var(--titre); font-weight: 500; font-size: clamp(24px, 2.6vw, 38px); line-height: 1.1; color: var(--accent); }
+.tete-ligne { align-items: first baseline; }
+.perche.rue { pointer-events: auto; justify-content: flex-start; }
+.js .rue canvas { cursor: pointer; }
+.publics { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-top: 20px; }
+.publics li { padding-right: clamp(14px, 2vw, 32px); }
+.publics button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; text-align: left; }
+.js .publics button { cursor: pointer; }
+.publics h3 { font-size: clamp(16px, 1.75vw, 26px); line-height: 1.14; transition: opacity .25s; }
+.publics p { margin-top: 10px; }
+.js .publics li:not(.choisi) h3 { opacity: .68; }
+.js .publics p { transition: opacity .3s; }
 
 /* ---------- Conviction ---------- */
 .conviction { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
@@ -326,6 +334,9 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 
 /* ---------- Petits écrans ---------- */
+@media (min-width: 900px) {
+  .js .publics li:not(.choisi) p { opacity: 0; visibility: hidden; }
+}
 @media (max-width: 1099px) {
   .obtenir, .mur { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .menu { margin-left: 0; order: 3; width: 100%; }
@@ -344,7 +355,13 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
   .missions summary { grid-template-columns: minmax(0, 1fr) 22px; }
   .missions summary p { grid-column: 1; }
   .missions summary::after { grid-column: 2; grid-row: 1; }
-  .publics li, .ouvrage { grid-template-columns: minmax(0, 1fr); }
+  .publics, .ouvrage { grid-template-columns: minmax(0, 1fr); }
+  .publics { padding-top: 8px; }
+  .publics li { padding: 0; }
+  .publics h3 { font-size: 22px; }
+  .publics button { width: 100%; padding: 10px 0; }
+  .publics p { margin: 0 0 12px; }
+  .js .publics li:not(.choisi) p { display: none; }
   .ouvrage > div:first-child { padding-bottom: 0; }
   .champ-message .perche { margin-top: 6px; }
   .fiche { grid-template-rows: auto; }
