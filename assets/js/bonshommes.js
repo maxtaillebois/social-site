@@ -250,8 +250,8 @@
     },
     /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
     geometres(e) {
-      const ax = 20, lx = ax + 25, x = mix(lx + 62, L - 22, borne(((e.anime ? e.q : .6) - .14) / .5)), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
-      const f = e.bouge ? e.sens : -1, mx = x + (e.bouge ? f : -1) * 13;
+      const ax = 20, lx = ax + 25, x = lx + 62 + Math.min(L - lx - 84, TRAJET) * borne(((e.anime ? e.q : .6) - .1) / .85), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
+      const f = e.bouge ? (e.p > e.q ? 1 : -1) : -1, mx = x + (e.bouge ? f : -1) * 13;
       g.fillStyle = ORANGE; for (let k = lx + 13; k < mx - 5; k += 6) g.fillRect(k, 58, 3, 1);
       bonhomme('adr', ax, { f: 1, penche: 2, tete: [0, 0], main: [lx - 3, 65], main2: [lx - 5, 68], clin: false });
       objet(() => { ligne(lx + 1, 66, lx - 9, 109, 2, BOIS); ligne(lx + 1, 66, lx + 11, 109, 2, BOIS); ligne(lx + 1, 66, lx + 2, 107, 2, BOIS2); });
@@ -326,6 +326,7 @@
   };
 
   /* ---------- moteur ---------- */
+  const TRAJET = 380;                              // distance que parcourt le géomètre, en pixels
   const TAILLE = 1;                                // un pixel de dessin = un pixel de page : un bonhomme mesure 66 px
   const html = document.documentElement, systeme = matchMedia('(prefers-reduced-motion: reduce)');
   let coupe = false; try { coupe = localStorage.getItem('social-animations') === 'coupees'; } catch (e) {}
@@ -348,7 +349,14 @@
     g = s.x; L = s.L; g.clearRect(0, 0, L, H);
     const fixe = !anime();
     if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.v; }
-    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > .006, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > (s.nom === 'geometres' ? .0005 : .006), actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+  };
+  /* q suit l'avancée p en douceur. Le géomètre marche au pas : 3 pixels par image au plus, même si on défile vite. */
+  const suivre = s => {
+    if (s.nom !== 'geometres') { s.q += (s.p - s.q) * .22; return; }
+    s.p = borne(s.p, .1, .95); s.q = Math.max(s.q, .1);
+    const max = 3 * .85 / Math.max(Math.min(s.L - 129, TRAJET), 60), d = s.p - s.q;
+    s.q += Math.abs(d) <= max ? d : Math.sign(d) * max;
   };
   let avant = 0, dernierY = scrollY, tourne = false;
   const boucle = m => {
@@ -359,7 +367,7 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
-      s.t += d; s.cible += dy; s.q += (s.p - s.q) * .22; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
+      s.t += d; s.cible += dy; suivre(s); if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
