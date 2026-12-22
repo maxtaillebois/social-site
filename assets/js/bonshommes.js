@@ -178,12 +178,11 @@
     },
     /* Accompagnement : la draisine. Elle roule avec le défilement, entre en gare à chaque étape, puis repart. */
     draisine(e) {
-      const q = e.anime ? e.q : .55, arret = L - 96, dernier = e.n >= 4;
-      const x = q < .7 || dernier ? mix(-60, arret, doux(borne((q - .04) / .4))) : mix(arret, L + 60, Math.pow(borne((q - .7) / .26), 1.6));
+      const x = e.anime ? e.x : L - 96;
       g.fillStyle = BOIS2; for (let k = 4; k < L; k += 12) g.fillRect(k, 110, 6, 1);
       g.fillStyle = GRIS2; g.fillRect(0, 108, L, 2);
       objet(() => { pt(L - 23, 70, 3, 38, BOIS2); pt(L - 35, 52, 27, 20, CANARD); pt(L - 33, 54, 23, 16, CANARD2); pt(L - 32, 55, 21, 14, CANARD); lettre(String(e.n), L - 25, 57, BLANC, 2); });
-      const a = Math.sin(x * .075) * .42, gx = x - Math.cos(a) * 15, gy = 68 - Math.sin(a) * 15, dx = x + Math.cos(a) * 15, dy = 68 + Math.sin(a) * 15;
+      const a = Math.sin(x * .055) * .42, gx = x - Math.cos(a) * 15, gy = 68 - Math.sin(a) * 15, dx = x + Math.cos(a) * 15, dy = 68 + Math.sin(a) * 15;
       const plie = y => 24 - Math.max(0, (y - 66) * .6);
       bonhomme('max', x - 27, { f: 1, sol: 93, hanche: plie(gy), penche: 2 + (gy - 68) * .3, main: [gx, gy], main2: [gx + 1, gy - 1], pieds: [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
       bonhomme('adr', x + 27, { f: -1, sol: 93, hanche: plie(dy), penche: -2 - (dy - 68) * .3, main: [dx, dy], main2: [dx - 1, dy - 1], pieds: [[-5, 0], [5, 0]], clin: clin(e.t, 2) });
@@ -326,7 +325,7 @@
   };
 
   /* ---------- moteur ---------- */
-  const TRAJET = 380;                              // distance que parcourt le géomètre, en pixels
+  const TRAJET = 380;                              // distance que parcourent le géomètre et la draisine, en pixels
   const TAILLE = 1;                                // un pixel de dessin = un pixel de page : un bonhomme mesure 66 px
   const html = document.documentElement, systeme = matchMedia('(prefers-reduced-motion: reduce)');
   let coupe = false; try { coupe = localStorage.getItem('social-animations') === 'coupees'; } catch (e) {}
@@ -349,11 +348,19 @@
     g = s.x; L = s.L; g.clearRect(0, 0, L, H);
     const fixe = !anime();
     if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.v; }
-    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > (s.nom === 'geometres' ? .0005 : .006), actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, x: s.pos ?? -60, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > (s.nom === 'geometres' ? .0005 : .006), actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
   };
-  /* q suit l'avancée p en douceur. Le géomètre marche au pas : 3 pixels par image au plus, même si on défile vite. */
+  /* Le géomètre et la draisine avancent avec le défilement, mais à vitesse plafonnée, même si on défile vite.
+     Vitesses en pixels par image, à quinze images par seconde. */
   const suivre = s => {
-    if (s.nom !== 'geometres') { s.q += (s.p - s.q) * .22; return; }
+    if (s.nom === 'draisine') {
+      const arret = s.L - 96, depart = Math.max(-60, arret - TRAJET);
+      const but = s.p < .72 || s.n >= 4 ? mix(depart, arret, doux(borne((s.p - .05) / .5))) : mix(arret, s.L + 60, borne((s.p - .72) / .24));
+      if (s.pos === undefined) s.pos = depart;
+      s.pos += borne((but - s.pos) * .22, -4, 4);
+      return;
+    }
+    if (s.nom !== 'geometres') return;
     s.p = borne(s.p, .1, .95); s.q = Math.max(s.q, .1);
     const max = 3 * .85 / Math.max(Math.min(s.L - 129, TRAJET), 60), d = s.p - s.q;
     s.q += Math.abs(d) <= max ? d : Math.sign(d) * max;
@@ -367,7 +374,7 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
-      s.t += d; s.cible += dy; suivre(s); if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
+      s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s); suivre(s);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
