@@ -69,7 +69,7 @@
       '.........mjiijdbcbdbdddggcbdc...', '..........mjjdkgdgdbcmmmmddgk...', '...........mjkkkdcecbdcceddc....', '............mkjkbcceecccedfk....',
       '..............mjjcdefcdddbc.....', '................mijdggggggi.....', '..................mjiijjij......'] }
   };
-  const CASE = 2 / 3, D = 3;
+  const CASE = .57, D = 4;                         // CASE règle la taille des têtes ; D, la finesse de la toile
   const PEAU = { S: '#efb594', L: '#fbcfb2', s: '#d18e6e', p: '#ee9f86', W: '#ffffff', m: '#a34a42' };
   const TEINTES = {
     max: { ...PEAU, S: '#f3b5a4', s: '#d98877', H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
@@ -168,7 +168,8 @@
       const F = FINES[qui];
       if (F) {
         const lg = F.rangs[0].length, ht = F.rangs.length, x0 = ex + tx - lg * CASE / 2, y0 = Math.round((ey + 2 + ty - ht * CASE) * D) / D;
-        const px = Math.round(x0 * D) / D, u = (i, j, n, teinte) => { c.fillStyle = teinte; c.fillRect(px + (ft > 0 ? i : lg - i - n) * CASE, y0 + j * CASE, n * CASE, CASE); };
+        const px = Math.round(x0 * D) / D, cale = v => Math.round(v * CASE * D) / D;   // bords calés sur la toile, sans flou
+        const u = (i, j, n, teinte) => { const a = ft > 0 ? i : lg - i - n, xa = cale(a), ya = cale(j); c.fillStyle = teinte; c.fillRect(px + xa, y0 + ya, cale(a + n) - xa, cale(j + 1) - ya); };
         F.rangs.forEach((rang, j) => [...rang].forEach((k, i) => { if (k !== '.') u(i, j, 1, F.pal[k]); }));
         if (q.clin) F.yeux.forEach(([j, a, b]) => { u(a, j, b - a + 1, F.peau); u(a, j + 1, b - a + 1, '#3a2226'); });
         if (q.chapeau) q.chapeau.fin(u, lg, F.yeux);
