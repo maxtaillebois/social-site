@@ -363,67 +363,6 @@
       });
       objet(() => { for (const [d, i] of [[-30, 0], [26, 1]]) { pt(x + d, my - 2, 5, 5, '#d99b74'); pt(x + d + (i ? 0 : 3), my, 2, 1, '#b87a56'); } });
     },
-    /* Accueil : la rue. Un bâtiment par public, à gauche de sa colonne ; seul celui que l'on choisit s'allume. */
-    rue(e) {
-      const col = L / 5, w = Math.min(104, Math.floor(col) - 6), n = e.n || 1, PIERRE = '#efe6d2', PIERRE2 = '#cfc3a6', ARDOISE = '#4a6b78', BRIQUE = '#b9603f', BRIQUE2 = '#8f4329', NUIT = '#2a4650';
-      const mot = (s, cx, y, teinte) => [...s].forEach((k, i) => lettre(k, R(cx - s.length * 2 + .5) + i * 4, y, teinte));
-      const rangee = (x, l, pas, fn) => { const nb = Math.max(1, Math.floor(l / pas)), d = (l - nb * pas) / 2; for (let i = 0; i < nb; i++) fn(R(x + d + i * pas), i); };
-      const drapeau = (x, y, tons, k) => { pt(x, y, 1, 14, GRIS2); for (let i = 0; i < 9; i++) pt(x + 1 + i, y + 1 + (e.anime ? R(Math.sin(e.t * 5 - i * .8 + k) * .8) : 0), 1, 6, tons[Math.floor(i / 9 * tons.length)]); };
-      const porte = (x, l, h, teinte, on) => { pt(x, SOL - h, l, h, on ? '#ffe3a3' : teinte); if (!on) pt(x + l - 3, SOL - R(h / 2), 1, 2, ORANGE); else pt(x + l - 2, SOL - h, 2, h, teinte); };
-      const DESSINS = [
-        (x, on, V) => {                              // la mairie
-          const cx = x + w / 2;
-          objet(() => { drapeau(cx - 1, 6, ['#2456b8', BLANC, '#c8402f'], 0); });
-          objet(() => { pt(cx - 8, 30, 16, 24, PIERRE); pt(cx - 10, 28, 20, 3, PIERRE2); for (let j = 0; j < 9; j++) pt(cx - 1 - j, 19 + j, 2 + 2 * j, 1, ARDOISE); disque(cx, 38, 5, BLANC); cercle(cx, 38, 5, PIERRE2); pt(cx, 35, 1, 4, NOIR); pt(cx, 38, 3, 1, NOIR); });
-          objet(() => { pt(x + 1, 58, w - 2, 52, PIERRE); for (let j = 0; j < 8; j++) pt(x + 3 + j * .5, 57 - j, w - 6 - j, 1, ARDOISE); pt(x, 58, w, 3, PIERRE2); pt(x + 1, 82, w - 2, 2, PIERRE2); pt(x + 1, 106, w - 2, 4, PIERRE2);
-            rangee(x + 3, w - 6, 14, a => { pt(a + 3, 66, 7, 12, V); pt(a + 3, 72, 7, 1, PIERRE); });
-            const c1 = (w - 26) / 2; for (const a of [x + 2, x + w - 2 - c1]) rangee(a, c1, 12, b => pt(b + 3, 90, 6, 12, V));
-            porte(R(cx) - 5, 10, 19, CANARD, on); mot('MAIRIE', cx, 84, NOIR); });
-        },
-        (x, on, V) => {                              // l'immeuble du bailleur
-          const l = Math.min(w, 70);
-          objet(() => { pt(x + 8, 10, 12, 8, GRIS2); pt(x + l - 14, 6, 1, 12, GRIS); pt(x + l - 17, 8, 7, 1, GRIS); });
-          objet(() => { pt(x + 1, 17, l - 2, 93, '#dfe5e6'); pt(x, 15, l, 3, GRIS); pt(x + 1, 92, l - 2, 2, GRIS);
-            for (let j = 0; j < 5; j++) rangee(x + 2, l - 4, 15, (a, i) => { const y = 22 + j * 14; pt(a + 3, y, 9, 8, on && (i * 3 + j * 5) % 7 < 5 ? V : NUIT); pt(a + 2, y + 7, 11, 3, j % 2 ? ORANGE : CANARD2); });
-            porte(R(x + l / 2) - 5, 10, 14, CANARD, on); });
-        },
-        (x, on, V) => {                              // la maison des associations
-          const l = Math.min(w, 80), cx = x + l / 2;
-          objet(() => { pt(x + l - 14, 44, 7, 16, BRIQUE2); });
-          objet(() => { pt(x + 4, 72, l - 8, 38, '#f3d9a4'); for (let j = 0; j < 24; j++) { const d = (l / 2) * (j + 1) / 24; pt(cx - d, 48 + j, 2 * d, 1, j % 4 === 3 ? BRIQUE2 : BRIQUE); } disque(cx, 64, 3, V);
-            mot('ASSO', cx, 75, CANARD); const c1 = l / 2 - 13; for (const a of [x + 6, x + l - 6 - c1]) rangee(a, c1, 12, b => { pt(b + 1, 86, 9, 9, V); pt(b + 5, 86, 1, 9, BLANC); pt(b, 96, 11, 3, '#5d9b4b'); });
-            porte(R(cx) - 5, 10, 21, CANARD, on); });
-          objet(() => { const y0 = 82; for (let i = 6; i < l - 6; i++) { const y = y0 + Math.sin((i - 6) / (l - 12) * Math.PI) * 3; pt(x + i, y, 1, 1, NOIR); if (i % 7 < 4) pt(x + i, y + 1, 1, 3 - Math.abs(i % 7 - 1.5), [ORANGE, '#c8402f', CANARD2][Math.floor(i / 7) % 3]); } }, null);
-        },
-        (x, on, V) => {                              // le siège de la fédération
-          const cx = x + w / 2;
-          objet(() => { for (let j = 0; j < 14; j++) pt(x + 7 - j * .4, 32 + j, w - 14 + j * .8, 1, ARDOISE); rangee(x + 6, w - 12, 16, a => { pt(a + 4, 35, 8, 9, PIERRE); pt(a + 6, 37, 4, 7, V); }); });
-          objet(() => { pt(x + 1, 47, w - 2, 63, '#e8dcc3'); pt(x, 45, w, 3, PIERRE2); pt(x + 1, 88, w - 2, 2, PIERRE2);
-            for (const y of [52, 70]) rangee(x + 2, w - 4, 13, a => { pt(a + 3, y, 7, 12, V); pt(a + 2, y + 12, 9, 2, NOIR); });
-            const c1 = (w - 26) / 2; for (const a of [x + 2, x + w - 2 - c1]) rangee(a, c1, 13, b => pt(b + 3, 94, 7, 10, V));
-            porte(R(cx) - 5, 10, 18, BOIS2, on); });
-          objet(() => { const T = [[CANARD2, ORANGE], ['#c8402f', BLANC], ['#5d9b4b', BLANC]]; rangee(x + 4, w - 8, 15, (a, i) => drapeau(a + 2, 82, T[i % 3], i)); });
-        },
-        (x, on, V) => {                              // l'atelier de la coopérative
-          const nb = Math.max(2, Math.round(w / 26)), s = w / nb;
-          objet(() => { pt(x + w - 15, 28, 9, 50, BRIQUE); pt(x + w - 16, 26, 11, 4, BRIQUE2); pt(x + w - 15, 36, 9, 2, BRIQUE2); });
-          if (on) vapeur(x + w - 12, 22, e.t, CLAIR);
-          objet(() => { for (let i = 0; i < nb; i++) for (let k = 0; k < s; k++) { const y = 56 + k / s * 16; pt(x + i * s + k, y, 1, 74 - y, k < 2 ? GRIS : ARDOISE); if (k > 2 && k < s * .5) pt(x + i * s + k, y + 4, 1, 5, V); }
-            pt(x, 73, w, 37, BRIQUE); for (let j = 0; j < 9; j++) for (let k = (j % 2) * 4; k < w - 3; k += 9) pt(x + k, 75 + j * 4, 3, 1, BRIQUE2);
-            const q = R(x + w / 2); pt(q - 11, 76, 22, 8, PAPIER); mot('COOP', q, 78, CANARD); porte(q - 8, 16, 20, CANARD2, on); if (!on) pt(q, 90, 1, 20, NOIR);
-            const c1 = w / 2 - 12; if (c1 > 11) for (const a of [x + 2, x + w - 2 - c1]) rangee(a, c1, 15, b => { pt(b + 2, 90, 11, 9, V); pt(b + 7, 90, 1, 9, BRIQUE2); }); });
-        }
-      ];
-      if (col > 150) for (let i = 0; i < 5; i++) {    // un arbre ou un réverbère entre deux façades
-        const x = R(i * col + w + (col - w) * .42);
-        if (i % 2) objet(() => { pt(x - 1, 64, 2, 46, GRIS2); pt(x - 4, 58, 8, 7, '#ffe3a3'); pt(x - 5, 56, 10, 2, GRIS2); pt(x - 3, 107, 6, 3, GRIS2); });
-        else objet(() => { pt(x - 2, 84, 4, 26, BOIS2); disque(x, 72, 13, '#4d8a50'); disque(x - 6, 78, 8, '#4d8a50'); disque(x + 7, 78, 8, '#3d7243'); disque(x - 4, 67, 5, '#6aa863'); });
-      }
-      DESSINS.forEach((d, i) => { if (i !== n - 1) d(R(i * col) + 1, false, NUIT); });
-      g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(24,92,106,.72)'; g.fillRect(0, 0, L, H); g.globalCompositeOperation = 'source-over';
-      m.clearRect(0, 0, L, H);                       // le liseré clair n'entoure que le bâtiment allumé
-      DESSINS[n - 1](R((n - 1) * col) + 1, true, '#ffd98a');
-    },
     /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
     geometres(e) {
       const ax = 20, lx = ax + 25, x = lx + 62 + Math.min(L - lx - 84, TRAJET) * (e.anime ? e.q : .6), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
@@ -575,13 +514,6 @@
 
   /* Accompagnement : ouvrir un volet envoie la draisine à la gare du même numéro */
   scenes.filter(s => s.nom === 'draisine').forEach(s => s.k.addEventListener('etape', ev => { s.n = ev.detail; if (!anime()) peindre(s); }));
-
-  /* Accueil : le public choisi allume son bâtiment, et passer sur un bâtiment choisit son public */
-  scenes.filter(s => s.nom === 'rue').forEach(s => {
-    const ou = ev => Math.min(5, Math.floor(ev.offsetX / s.k.clientWidth * 5) + 1);
-    s.k.addEventListener('etape', ev => { s.n = ev.detail; peindre(s); });
-    for (const type of ['pointermove', 'click']) s.k.addEventListener(type, ev => { const n = ou(ev); if (n !== s.n && n > 0) s.k.dispatchEvent(new CustomEvent('batiment', { detail: n })); });
-  });
 
   /* Accueil : ouvrir un volet donne un tour de manivelle */
   scenes.filter(s => s.nom === 'rouages').forEach(s => s.k.addEventListener('etape', () => { s.elan = 260; }));

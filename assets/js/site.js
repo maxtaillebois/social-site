@@ -106,19 +106,42 @@
     }, { threshold: .35 }).observe(bloc);
   });
 
-  /* La rue des publics : un seul allumé, au survol, au clic ou au clavier. Le dernier choisi reste affiché. */
+  /* Les publics : un seul choisi, au survol, au clic ou au clavier. Le point orange se pose sur le « i » de son premier mot. */
   tous('.publics').forEach(liste => {
-    const publics = [...liste.children], rue = liste.closest('section').querySelector('canvas.scene-pixels');
+    const publics = [...liste.children];
+    const lettres = publics.map(p => {
+      const b = p.querySelector('button'), mot = b.textContent, n = mot.split(' ')[0].lastIndexOf('i');
+      const l = document.createElement('span');
+      l.className = 'pose-i'; l.textContent = 'i';
+      b.setAttribute('aria-label', mot);
+      b.replaceChildren(mot.slice(0, n), l, mot.slice(n + 1));
+      return l;
+    });
+    const point = document.createElement('li');
+    point.className = 'publics-point'; point.setAttribute('aria-hidden', 'true');
+    liste.append(point);
+    let choix = -1;
+    const poser = saut => {
+      const a = liste.getBoundingClientRect(), l = lettres[choix].getBoundingClientRect(), em = parseFloat(getComputedStyle(lettres[choix]).fontSize);
+      const x = l.left - a.left + em * .102, y = l.top - a.top + em * .115, avant = getComputedStyle(point).translate;
+      point.style.translate = `${x}px ${y}px`;
+      if (saut && !document.documentElement.classList.contains('calme') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        point.animate([{ translate: avant, transform: 'none' }, { transform: 'translateY(-16px)', offset: .5 }, { translate: `${x}px ${y}px`, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    };
     const choisir = n => {
+      if (n === choix) return;
+      const saut = choix >= 0; choix = n;
       publics.forEach((p, i) => { p.classList.toggle('choisi', i === n); p.querySelector('button').setAttribute('aria-expanded', String(i === n)); });
-      if (rue) rue.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
+      poser(saut);
     };
     publics.forEach((p, i) => {
-      sur(p, 'pointerenter', e => { if (e.pointerType === 'mouse') choisir(i); });
-      for (const type of ['click', 'focus']) sur(p.querySelector('button'), type, () => choisir(i));
+      const b = p.querySelector('button');
+      sur(b, 'pointerenter', e => { if (e.pointerType === 'mouse') choisir(i); });
+      for (const type of ['click', 'focus']) sur(b, type, () => choisir(i));
     });
-    if (rue) sur(rue, 'batiment', e => choisir(e.detail - 1));
     choisir(0);
+    new ResizeObserver(() => poser()).observe(liste);
+    document.fonts.ready.then(() => poser());
   });
 
   /* 3. La fiche de contact */
