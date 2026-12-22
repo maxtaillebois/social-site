@@ -70,6 +70,10 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .tete { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 64px; align-items: end; margin-bottom: clamp(24px, 2.8vw, 40px); }
 .tete p { max-width: 48ch; }
 
+/* Pas de mot seul en fin de paragraphe */
+p, li, dd { text-wrap: pretty; }
+.chapo { text-wrap: balance; }
+
 /* L'appel en bas de page : une seule ligne sur grand écran */
 .appel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(28px, 4vw, 64px); padding-bottom: 12px; }
 .appel p { flex: 1 1 340px; max-width: 60ch; }
@@ -260,7 +264,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .regles h2 { font-size: clamp(26px, 2.6vw, 38px); margin-bottom: 10px; }
 
 /* ---------- Pages intérieures ---------- */
-.tete-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 72px); align-items: end; }
+.tete-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 72px); align-items: first baseline; } /* le texte part de la même ligne que le titre */
 .tete-page.seule { grid-template-columns: minmax(0, 1fr); }
 .filet + .missions { border-top: 0; }
 .filet + .regles { padding-top: 34px; }
