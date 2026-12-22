@@ -187,7 +187,7 @@ p, li, dd { text-wrap: pretty; }
 .fils ul { list-style: none; display: grid; grid-template-rows: repeat(5, 1fr); }
 .fils li { display: flex; align-items: center; min-height: 64px; padding-right: 20px; font-size: clamp(18px, 1.5vw, 22px); }
 .fils svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.fils path { fill: none; stroke: url(#fil); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fils path { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .noeud { align-self: center; display: flex; align-items: center; gap: 22px; font-family: var(--titre); font-weight: 500; font-size: clamp(32px, 4.4vw, 66px); line-height: 1.04; }
 .noeud::before { content: ""; flex: none; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--orange); }
 .fils.attend svg { clip-path: inset(-5px 100% -5px 0); }
@@ -196,12 +196,12 @@ p, li, dd { text-wrap: pretty; }
 .fils.joue .noeud::before { animation: poser .45s 1.6s var(--douce) both; }
 @keyframes tirer { from { clip-path: inset(-5px 100% -5px 0); } to { clip-path: inset(-5px 0 -5px 0); } }
 @keyframes poser { from { transform: scale(0); } }
+.fils-cote path { stroke: url(#fil); }
 .fils .fils-bas { display: none; }
 @media (max-width: 1099px) {               /* les fils descendent à gauche des noms et finissent au point, devant la phrase */
   .fils { grid-template-columns: 72px minmax(0, 1fr); }
   .fils .fils-cote { display: none; }
   .fils .fils-bas { display: block; grid-area: 1 / 1; width: 72px; height: 344px; }
-  .fils-bas path { stroke: url(#fil-bas); }
   .fils ul { grid-area: 1 / 2; grid-template-rows: repeat(5, 56px); align-content: start; }
   .fils li { min-height: 0; padding: 0 0 0 12px; line-height: 1.25; }
   .noeud { grid-column: 1 / -1; align-items: flex-start; gap: 14px; font-size: clamp(24px, 7.4vw, 48px); }
