@@ -1,6 +1,6 @@
 /* Site Social. Petites interactions, sans dépendance. Sans ce fichier, tout le contenu reste lisible.
    1. Menu : un point orange glisse d'un lien à l'autre.
-   2. Accompagnement : quatre volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
+   2. Accueil et Accompagnement : des volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
    3. Fiche de contact : contrôle des champs, puis envoi vers data-endpoint.
    Les bonshommes en pixels sont dans bonshommes.js. */
 (() => {
@@ -33,7 +33,7 @@
   /* 2. Les volets numérotés */
   tous('.volets').forEach(bloc => {
     const volets = [...bloc.children];
-    const rail = document.querySelector('[data-scene="draisine"]');
+    const scene = bloc.closest('section').querySelector('canvas.scene-pixels');   // les bonshommes réagissent au volet ouvert
     const calme = () => document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     let visible = false, rappels = 0, courant = 0, minuteur;
     /* L'invitation : trois fois au plus à l'arrivée, deux fois après chaque changement d'étape, jamais sur la dernière */
@@ -52,7 +52,7 @@
       volets.forEach((v, i) => { v.classList.toggle('ouvert', i === n); v.querySelector('.ouvrir').setAttribute('aria-expanded', String(i === n)); });
       if (!choisi) return;
       rappels = 1; bloc.classList.remove('invite'); inviter(6000);
-      if (rail) rail.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
+      if (scene) scene.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
       /* Sur téléphone, le volet du dessus se referme : on ramène le nouveau en haut de l'écran s'il en est sorti */
       setTimeout(() => { const y = volets[n].getBoundingClientRect().top; if (y < 0) scrollBy({ top: y - 12, behavior: calme() ? 'auto' : 'smooth' }); }, 600);
     };

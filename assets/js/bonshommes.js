@@ -404,6 +404,7 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
+      if (s.elan > 0) { s.elan -= 9; s.cible += 9; }
       s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s); suivre(s, dy);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
@@ -427,6 +428,9 @@
 
   /* Accompagnement : ouvrir un volet envoie la draisine à la gare du même numéro */
   scenes.filter(s => s.nom === 'draisine').forEach(s => s.k.addEventListener('etape', ev => { s.n = ev.detail; if (!anime()) peindre(s); }));
+
+  /* Accueil : ouvrir un volet donne un tour de manivelle */
+  scenes.filter(s => s.nom === 'rouages').forEach(s => s.k.addEventListener('etape', () => { s.elan = 260; }));
 
   /* Contact : ce que l'on tape est composé en plomb (rien ne quitte la page) */
   const presse = scenes.find(s => s.nom === 'imprimerie');

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=11d">
+<link rel="stylesheet" href="assets/css/site.css?v=11e">
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -36,14 +36,14 @@
   <div class="ouvrage"><div><h2>Du temps pris sur l’essentiel</h2><p>Nous sommes tous accaparés par des tâches chronophages, qui nous détournent de ce qui a de la valeur et du sens.</p></div>
   <div class="perche "><canvas class="scene-pixels" data-scene="rouages" width="200" height="111" role="img" aria-label="Deux petits personnages en pixels : Maxime tourne la manivelle d’une machine à rouages, Adrien tire une corde, et une horloge remonte à mesure que l’on fait défiler la page."></canvas></div></div>
   <div class="perche filet"></div>
-  <ul class="taches">
-    <li><h3>Ressaisir</h3><p>Les mêmes informations dans le logiciel métier, dans Excel et dans les mails.</p></li>
-    <li><h3>Répondre et orienter</h3><p>Demandes, réclamations, courriers : lire, qualifier, transmettre.</p></li>
-    <li><h3>Extraire et retraiter</h3><p>Des exports repris à la main avant chaque réunion.</p></li>
-    <li><h3>Rendre compte</h3><p>Indicateurs, tableaux de bord, obligations réglementaires, chaque mois.</p></li>
-    <li><h3>Suivre et relancer</h3><p>Prestataires, échéances, engagements : un suivi tenu à la main.</p></li>
-    <li><h3>Retrouver</h3><p>Un savoir réparti entre les dossiers partagés et la boîte mail de chacun.</p></li>
-  </ul>
+  <ol class="volets six">
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-1" aria-controls="volet-1"><b>1</b><span>Ressaisir</span></button></h3><div class="volet" id="volet-1" role="region" aria-labelledby="tache-1"><div class="tache"><p class="titre" aria-hidden="true">Ressaisir</p><p class="constat">Les mêmes informations dans le logiciel métier, dans Excel et dans les mails.</p></div></div></li>
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-2" aria-controls="volet-2"><b>2</b><span>Répondre et orienter</span></button></h3><div class="volet" id="volet-2" role="region" aria-labelledby="tache-2"><div class="tache"><p class="titre" aria-hidden="true">Répondre et orienter</p><p class="constat">Demandes, réclamations, courriers : lire, qualifier, transmettre.</p></div></div></li>
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-3" aria-controls="volet-3"><b>3</b><span>Extraire et retraiter</span></button></h3><div class="volet" id="volet-3" role="region" aria-labelledby="tache-3"><div class="tache"><p class="titre" aria-hidden="true">Extraire et retraiter</p><p class="constat">Des exports repris à la main avant chaque réunion.</p></div></div></li>
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-4" aria-controls="volet-4"><b>4</b><span>Rendre compte</span></button></h3><div class="volet" id="volet-4" role="region" aria-labelledby="tache-4"><div class="tache"><p class="titre" aria-hidden="true">Rendre compte</p><p class="constat">Indicateurs, tableaux de bord, obligations réglementaires, chaque mois.</p></div></div></li>
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-5" aria-controls="volet-5"><b>5</b><span>Suivre et relancer</span></button></h3><div class="volet" id="volet-5" role="region" aria-labelledby="tache-5"><div class="tache"><p class="titre" aria-hidden="true">Suivre et relancer</p><p class="constat">Prestataires, échéances, engagements : un suivi tenu à la main.</p></div></div></li>
+    <li><h3 class="poignee"><button type="button" class="ouvrir" id="tache-6" aria-controls="volet-6"><b>6</b><span>Retrouver</span></button></h3><div class="volet" id="volet-6" role="region" aria-labelledby="tache-6"><div class="tache"><p class="titre" aria-hidden="true">Retrouver</p><p class="constat">Un savoir réparti entre les dossiers partagés et la boîte mail de chacun.</p></div></div></li>
+  </ol>
 </section>
 
 <section class="bloc clair voile"><div class="dedans">
@@ -103,7 +103,7 @@
     <a href="regles-du-jeu.html">Nos règles du jeu</a><a href="mentions-legales.html">Mentions légales</a>
   </nav>
 </div></footer>
-<script src="assets/js/site.js?v=11d"></script>
-<script src="assets/js/bonshommes.js?v=11d"></script>
+<script src="assets/js/site.js?v=11e"></script>
+<script src="assets/js/bonshommes.js?v=11e"></script>
 </body>
 </html>
