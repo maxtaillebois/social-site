@@ -29,7 +29,7 @@
     max: { ...PEAU, H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
            haut: '#cdd1d4', haut2: '#a3a9ae', haut3: '#e4e7e8', bas: '#33436b', bas2: '#232f4e', signe: '#2456b8' },
     adr: { ...PEAU, S: '#e9ab87', L: '#f6c6a6', H: '#6b4327', h: '#8f6038', d: '#472a17', n: '#3d2415', E: '#3a6485', b: '#5a3b28', B: '#3b2417', r: '#6b4327',
-           haut: '#3f8a55', haut2: '#2b643c', haut3: '#5ba571', chemise: '#a9d0f5', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' }
+           haut: '#1f5c3b', haut2: '#143f28', haut3: '#2f7a50', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' }
   };
 
   /* ---------- outils de dessin ---------- */
@@ -106,9 +106,8 @@
       }
       const av = (d, y, l, h, t) => pt(f > 0 ? ex + d : ex - d - l, ey + y, l, h, t);   // vers l'avant du buste
       if (qui === 'max') { av(-2, -1, 7, 2, T.haut3); if (labo) { av(0, 0, 5, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy, 13, 1, T.haut2); } }
-      else {                                         // pull vert, col et bas de la chemise qui dépassent
-        if (labo) { av(-1, 0, 7, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy - 1, 13, 1, T.haut2); pt(x - 6, hy, 13, 1, T.chemise); }
-        av(-2, 0, 9, 3, T.haut2); av(-1, -1, 7, 3, T.chemise); av(-1, 2, 7, 1, T.chemise); av(0, 3, 5, 1, T.chemise); av(1, 4, 3, 1, T.chemise); av(2, 5, 1, 1, T.haut2); av(2, 2, 1, 3, '#7fa9d6');
+      else {                                         // pull vert sapin, col et bas en côtes
+        av(-2, 0, 9, 3, T.haut3); if (labo) { av(-1, 3, 7, 6, T.haut); av(2, 9, 1, 11, M[1]); } else pt(x - 6, hy, 13, 1, T.haut2);
       }
       if (labo) { pt(x - 7, hy + 1, 14, 9, M[0]); pt(f > 0 ? x - 7 : x + 4, hy + 1, 3, 9, M[1]); pt(x + (f > 0 ? 2 : -3), hy + 1, 1, 9, M[1]); av(-4, 7, 3, 1, ORANGE); }
       if (q.tenue === 'tablier') { av(-3, 5, 10, 14, BOIS); av(-3, 5, 10, 1, BOIS3); pt(x - 5, hy, 11, 11, BOIS); pt(x - 5, hy + 10, 11, 1, BOIS2); av(0, 1, 1, 4, BOIS2); av(5, 1, 1, 4, BOIS2); av(0, 13, 5, 3, BOIS2); }
