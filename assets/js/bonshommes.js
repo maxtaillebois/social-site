@@ -158,6 +158,34 @@
     0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '-': '00700', '\'': '22000', '.': '00002', '&': '25257', '?': '61202' }).forEach(([k, v]) => ABC[k] = v);
   const lettre = (k, x, y, teinte, z = 1) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i * z, y + j * z, z, z, teinte); }); };
 
+  /* Le robot que peint Adrien : dessin original, aux couleurs de Social */
+  const ROBOT = [
+    '....................',
+    '...OO..........OO...',
+    '...OO..........OO...',
+    '....N..........N....',
+    '....NN........NN....',
+    '..NNNNNNNNNNNNNNNN..',
+    '.NttttttttttttttttN.',
+    '.NtTTTTTTTTTTTTTTTN.',
+    '.NTTBBBBTTTTBBBBTTN.',
+    '.NTBBBBBBTTBBBBBBTN.',
+    '.NTBBNNBBTTBBNNBBTN.',
+    '.NTBBNNBBTTBBNNBBTN.',
+    '.NTBBBBBBTTBBBBBBTN.',
+    '.NTTBBBBTTTTBBBBTTN.',
+    '.NTTTTTTTTTTTTTTTTN.',
+    '.NTOOTNTTTTTTNTOOTN.',
+    '.NTOOTTNNNNNNTTOOTN.',
+    '.NTTTTTTTTTTTTTTTTN.',
+    '..NNNNNNNNNNNNNNNN..',
+    '........NGGN........',
+    '......NNNNNNNN......',
+    '.....NOOOOOOOON.....',
+    '....NOOOBBBBOOON....',
+    '....NOOOBBBBOOON....'
+  ];
+
   /* Place de chaque panneau de gare le long de la ligne, de 0 (gauche) à 1 (droite) : écarts inégaux, exprès */
   const GARES = [.08, .33, .7, 1], gare = (l, n) => R(118 + (l - 140) * GARES[n - 1]);
 
@@ -186,8 +214,6 @@
     pause(e) {
       const boit = (d) => doux(borne(Math.sin(e.t * .7 + d) * 3 - 1.6));
       parquet(4, 196);
-      roue(26, 91, 12, 8, e.t * .5, CANARD, CANARD2); roue(46, 79, 7, 6, -e.t * .8, ORANGE, OR2);
-      objet(() => { pt(20, 98, 32, 12, BOIS); pt(20, 98, 32, 2, BOIS3); });
       objet(() => { pt(64, 72, 112, 4, BOIS3); pt(64, 79, 112, 4, BOIS3); pt(68, 72, 3, 38, BOIS2); pt(168, 72, 3, 38, BOIS2); });
       const un = (qui, x, f, d) => {
         const b = boit(d), mx = x + f * mix(15, 11, b), my = mix(80, 63, b);
@@ -426,11 +452,12 @@
     },
     /* Comment ce site est fait : le portrait au pixel. */
     peintres(e) {
-      const map = TETES.max, tot = 24 * 20, n = Math.floor(borne(e.v / 100) * tot);
+      const ENCRES = { '.': CLAIR, N: NOIR, T: CANARD, t: CANARD2, O: ORANGE, B: BLANC, G: GRIS };
+      const map = ROBOT, tot = 24 * 20, n = Math.floor(borne(e.v / 100) * tot);
       parquet(4, 196);
       objet(() => { ligne(98, 20, 82, 109, 3, BOIS2); ligne(112, 20, 130, 109, 3, BOIS2); pt(76, 84, 60, 4, BOIS); });
       objet(() => { pt(77, 24, 58, 60, BLANC); });
-      objet(() => { let k = 0; for (let j = 23; j >= 0; j--) for (let i = 0; i < 20; i++, k++) if (k < n) { const q = map[j][i]; pt(86 + i * 2, 30 + j * 2, 2, 2, q === '.' ? CLAIR : TEINTES.max[q]); } }, null);
+      objet(() => { let k = 0; for (let j = 23; j >= 0; j--) for (let i = 0; i < 20; i++, k++) if (k < n) { const q = map[j][i]; pt(86 + i * 2, 30 + j * 2, 2, 2, ENCRES[q]); } }, null);
       const k = Math.min(n, tot - 1), px = 86 + (k % 20) * 2, py = 30 + (23 - Math.floor(k / 20)) * 2, fini = n >= tot;
       const haut = borne((78 - py) / 48) * 22;
       objet(() => { ligne(140, 109, 152, 58, 2, BOIS2); ligne(168, 109, 158, 58, 2, BOIS2); for (let j = 0; j < 5; j++) pt(142 + j * 2.2, 100 - j * 9, 25 - j * 4, 2, BOIS3); });
