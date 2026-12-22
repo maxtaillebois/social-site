@@ -22,14 +22,18 @@
       '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..',
       '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsBSSSSSSSLLLSSS..', '..sSBSSpSSSSLLLSSS..',
       '...sBbSSSSSsssSSSb..', '....BbbSBbbbbbbBSb..', '....BbbbbSSSSSSbbb..', '....BbbbSSmmmmSbb...', '.....BbbbSSSSSSbb...',
-      '.....BbbbbbBBbbb....', '......BBbbbbbbb.....', '........BBbbb.......', '....................']
+      '.....BbbbbbBBbbb....', '......BBbbbbbbb.....', '........BBbbb.......', '....................'],
+    ced: [
+      '....................', '.......hhhhhh.......', '.....hhHHhhHHhh.....', '....hHHHhhHHHHHh....', '...hHHHHHHHHHHHHh...', '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..', '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsSSSSSSSSLLLSSS..', '..sSSSSpSSSSLLLSSp..', '...sSSSSSSsssSSSS...', '....SSSSSSSSSSSSS...', '....SSSmWWWWWmSS....', '....sSSSmWWWmSSS....', '.....sSSSSSSSSS.....', '.....ssSSSSSSSs.....', '......sssSSSss......', '........sss.........', '....................']
   };
   const PEAU = { S: '#efb594', L: '#fbcfb2', s: '#d18e6e', p: '#ee9f86', W: '#ffffff', m: '#a34a42' };
   const TEINTES = {
     max: { ...PEAU, H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
            haut: '#cdd1d4', haut2: '#a3a9ae', haut3: '#e4e7e8', bas: '#33436b', bas2: '#232f4e', signe: '#2456b8' },
     adr: { ...PEAU, S: '#e9ab87', L: '#f6c6a6', H: '#6b4327', h: '#8f6038', d: '#472a17', n: '#3d2415', E: '#3a6485', b: '#5a3b28', B: '#3b2417', r: '#6b4327',
-           haut: '#1f5c3b', haut2: '#143f28', haut3: '#2f7a50', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' }
+           haut: '#1f5c3b', haut2: '#143f28', haut3: '#2f7a50', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' },
+    ced: { ...PEAU, S: '#d99b74', L: '#ebb891', s: '#b87a56', p: '#d08a68', H: '#2b2220', h: '#4a3d38', d: '#1a1413', n: '#2b2220', E: '#2b1c14',
+           haut: '#2a3145', haut2: '#1b2030', haut3: '#434c66', bas: '#2a3145', bas2: '#1b2030' }
   };
 
   /* ---------- outils de dessin ---------- */
@@ -91,6 +95,7 @@
       ligne(hx, hy, cx, cy, 6, T.bas2); ligne(cx, cy, bx, by, 5, T.bas2);
       if (!loin) { ligne(hx, hy, cx, cy, 4, T.bas); ligne(cx, cy, bx, by, 3, T.bas); }
       const sx = R(f > 0 ? bx - 2 : bx - 5), sy = R(by) - 1, s = d => sx + (f > 0 ? d : 7 - d);
+      if (qui === 'ced') { pt(sx, sy, 8, 3, '#4b3325'); pt(sx, sy + 2, 8, 1, NOIR); return; }   // souliers
       pt(sx, sy, 8, 3, BLANC); pt(sx, sy + 2, 8, 1, '#c9d1d4');          // baskets blanches, semelle grise
       if (qui === 'max') { pt(s(2), sy, 1, 1, T.signe); pt(s(3), sy + 1, 1, 1, T.signe); pt(s(4), sy, 1, 1, T.signe); }   // un V
       else { pt(s(2), sy + 1, 1, 1, T.signe); pt(s(3), sy + 1, 1, 1, T.signe); pt(s(4), sy, 1, 1, T.signe); }
@@ -106,6 +111,7 @@
       }
       const av = (d, y, l, h, t) => pt(f > 0 ? ex + d : ex - d - l, ey + y, l, h, t);   // vers l'avant du buste
       if (qui === 'max') { av(-2, -1, 7, 2, T.haut3); if (labo) { av(0, 0, 5, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy, 13, 1, T.haut2); } }
+      else if (qui === 'ced') { av(-1, -1, 7, 12, BLANC); av(2, 1, 2, 10, '#2f4a7d'); av(-2, 0, 2, 9, M[1]); av(6, 0, 1, 9, M[1]); av(1, 11, 3, 8, M[1]); }   // costume, chemise, cravate
       else {                                         // pull vert sapin, col et bas en côtes
         av(-2, 0, 9, 3, T.haut3); if (labo) { av(-1, 3, 7, 6, T.haut); av(2, 9, 1, 11, M[1]); } else pt(x - 6, hy, 13, 1, T.haut2);
       }
@@ -243,10 +249,10 @@
       objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 21; pt(x0 + i * pas, y, 8, 14, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 2, NOIR, 2); } }, null);
       if (va > .15 && e.actif) objet(() => { pt(lx + 1, ly - 6, 4, 6, '#d5dadb'); });
     },
-    /* Équipe, sur toute la largeur : Maxime télégraphie, le message court sur le fil, Adrien atterrit. */
+    /* Équipe, sur toute la largeur : Maxime télégraphie, le message court sur le fil, Adrien atterrit, Cédric lit le télégramme (grand écran). */
     equipe(e) {
       const tape = e.anime && Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0, k0 = -52;
-      const p1 = 96, p2 = Math.max(168, R(L * .5) - 30), ax = Math.min(p2 + 100, L - 72);
+      const trois = L >= 700, p1 = 96, p2 = Math.max(168, R(L * (trois ? .345 : .5)) - 30), ax = Math.min(p2 + 100, L - 72);
       for (const p of [p1, p2]) objet(() => { pt(p - 2, 22, 4, 88, BOIS2); pt(p - 14, 28, 28, 3, BOIS); for (const x of [-12, -2, 9]) pt(p + x, 24, 3, 4, GRIS); });
       objet(() => ligne(74, 79, p1 - 11, 26, 1, fils), null);
       const fil = u => 24 + Math.sin(u * Math.PI) * 9;
@@ -262,6 +268,11 @@
       if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, fils); }, null);
       objet(() => { const r = pose ? 20 : 30, h = pose ? 9 : 14; for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) pt(vx + i, vy - h + j + (pose ? 9 : 0), 1, 1, Math.floor((i / w + 1) * 2.5) % 2 ? BLANC : ORANGE); } });
       bonhomme('adr', x, { f: pose ? -1 : 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x - 14, 62 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x - 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
+      if (trois) {
+        const cx = R(L * .69) + 24, h = e.anime ? Math.sin(e.t * 1.3) * .6 : 0;
+        bonhomme('ced', cx, { f: -1, main: [cx - 12, 72 + h], main2: [cx - 17, 73 + h], pieds: [[-5, 0], [6, 0]], clin: clin(e.t, 1) });
+        objet(() => { pt(cx - 24, 60 + h, 14, 11, PAPIER); pt(cx - 22, 62 + h, 10, 1, ORANGE); pt(cx - 22, 65 + h, 9, 1, GRIS2); pt(cx - 22, 67 + h, 7, 1, GRIS2); });
+      }
     },
     /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
     geometres(e) {
@@ -357,6 +368,7 @@
   const tailler = () => scenes.forEach(s => {
     const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
     if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L) s.k.width = s.L; }
+    if (s.k.dataset.altLarge) { s.alt = s.alt || s.k.getAttribute('aria-label'); s.k.setAttribute('aria-label', s.L >= 700 ? s.k.dataset.altLarge : s.alt); }
     s.k.style.width = s.L * e + 'px'; s.k.style.height = H * e + 'px';
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
