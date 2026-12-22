@@ -124,7 +124,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 /* ---------- L'équation ---------- */
 .equation { font-family: var(--titre); font-size: clamp(32px, 5.1vw, 76px); line-height: 1.08; color: var(--accent); }
 .equation span { display: block; }
-.equation i { font-style: normal; color: var(--orange); }
+.equation i { display: inline-block; width: .72em; font-style: normal; color: var(--orange); }
 .clair .equation i { color: #a8690f; }
 .obtenir { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 60px); margin-top: clamp(28px, 3.2vw, 46px); }
 .obtenir b { display: block; color: var(--accent); font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
