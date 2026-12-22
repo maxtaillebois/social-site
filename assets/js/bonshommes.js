@@ -5,7 +5,8 @@
    - Ajouter un personnage : une tête dans TETES, des couleurs dans TEINTES (Guillaume viendra ici).
    - Animations coupées (interrupteur du menu ou préférence du système) : une seule image fixe est dessinée. */
 (() => {
-  const L = 200, H = 116, SOL = 110;               // taille d'une scène, en gros pixels
+  const H = 111, SOL = 110, LMAX = 1600;           // hauteur d'une scène et sol, en pixels de dessin
+  let L = 200;                                     // largeur de la scène en cours (data-large : toute la largeur de la page)
   const NOIR = '#16262b', CANARD = '#0f4f5c', CANARD2 = '#2b7482', CLAIR = '#cfe0e3', ORANGE = '#eaa23a', OR2 = '#c27c1c',
         BLANC = '#ffffff', GRIS = '#b2b2b2', GRIS2 = '#7f8a8d', BOIS = '#a9713f', BOIS2 = '#7d4f2a', BOIS3 = '#c98f57', PAPIER = '#f6f3ea';
 
@@ -34,7 +35,7 @@
   /* ---------- outils de dessin ---------- */
   const toile = (l, h) => { const c = document.createElement('canvas'); c.width = l; c.height = h; return c; };
   const R = Math.round, borne = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), doux = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
-  const couche = toile(L, H), ombre = toile(L, H);
+  const couche = toile(LMAX, H), ombre = toile(LMAX, H);
   const c = couche.getContext('2d'), o = ombre.getContext('2d');
   let g;                                            // contexte de la scène en cours
   const pt = (x, y, l, h, teinte) => { c.fillStyle = teinte; c.fillRect(R(x), R(y), l, h); };
@@ -126,7 +127,7 @@
     for (let k = 0; k < 12; k++) pt(x + Math.cos(k * .5236) * 9, y + Math.sin(k * .5236) * 9, 1, 1, NOIR);
     ligne(x, y, x + Math.sin(h) * 5, y - Math.cos(h) * 5, 2, CANARD); ligne(x, y, x + Math.sin(h * 12) * 8, y - Math.cos(h * 12) * 8, 1, NOIR); pt(x - 1, y - 1, 3, 3, ORANGE);
   });
-  const parquet = (x0, x1, y = SOL) => { g.fillStyle = CANARD; g.fillRect(x0, y, x1 - x0, 2); };
+  const parquet = () => {};                          // le sol, c'est la page : un filet ou le bord d'un bloc
   const vapeur = (x, y, t, teinte = GRIS) => { g.fillStyle = teinte; for (let k = 0; k < 3; k++) { const v = (t * .5 + k / 3) % 1; if (v < .85) g.fillRect(R(x + Math.sin(v * 6 + k) * 2), R(y - v * 14), v < .5 ? 2 : 1, 2); } };
   const casque = (hx, hy, f) => { pt(hx + (f > 0 ? 2 : 1), hy + 1, 17, 5, ORANGE); pt(hx + 5, hy - 1, 11, 3, ORANGE); pt(hx + (f > 0 ? 3 : 0), hy + 6, 18, 2, OR2); pt(hx + 9, hy - 2, 3, 7, '#ffc46b'); };
   const lunettes = (hx, hy, f) => { for (const d of f > 0 ? [7, 14] : [2, 9]) { pt(hx + d - 1, hy + 10, 5, 1, NOIR); pt(hx + d - 1, hy + 13, 5, 1, NOIR); pt(hx + d - 2, hy + 11, 1, 2, NOIR); pt(hx + d + 3, hy + 11, 1, 2, NOIR); } };
@@ -135,7 +136,7 @@
   const ABC = {};                                   // cinq rangées de trois bits par lettre
   Object.entries({ A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
     0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '-': '00700', '\'': '22000', '.': '00002', '&': '25257', '?': '61202' }).forEach(([k, v]) => ABC[k] = v);
-  const lettre = (k, x, y, teinte) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i, y + j, 1, 1, teinte); }); };
+  const lettre = (k, x, y, teinte, z = 1) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i * z, y + j * z, z, z, teinte); }); };
 
   /* ---------- les scènes ---------- */
   const SCENES = {
@@ -227,38 +228,41 @@
       bonhomme('adr', 170, { f: -1, tenue: 'tablier', main: [mix(150, 136, 1 - va), mix(82, 50, e.actif ? 1 - va : 0)], main2: [148, 82], clin: clin(e.t, 2) });
       casse(56, 1); casse(144, -1);
       /* la forme : une ligne de caractères en plomb */
-      const pas = 6, larg = Math.max(mot.length, 1) * pas, x0 = R(100 - larg / 2);
-      objet(() => { pt(x0 - 4, 26, larg + 7, 12, BOIS2); pt(x0 - 3, 27, larg + 5, 10, NOIR); pt(98, 38, 4, 72, BOIS2); pt(90, 107, 20, 3, BOIS); });
-      objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 28; pt(x0 + i * pas, y, 5, 8, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 1, NOIR); } }, null);
+      const pas = 9, larg = Math.max(mot.length, 1) * pas, x0 = R(100 - larg / 2);
+      objet(() => { pt(x0 - 4, 18, larg + 7, 20, BOIS2); pt(x0 - 2, 20, larg + 3, 16, NOIR); pt(98, 38, 4, 72, BOIS2); pt(90, 107, 20, 3, BOIS); });
+      objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 21; pt(x0 + i * pas, y, 8, 14, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 2, NOIR, 2); } }, null);
       if (va > .15 && e.actif) objet(() => { pt(lx + 1, ly - 6, 4, 6, '#d5dadb'); });
     },
-    /* Équipe, Maxime : le télégraphe, pour celui qui fait passer les messages. */
-    telegraphe(e) {
-      const tape = e.anime ? (Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0) : 0;
-      parquet(30, 170);
-      objet(() => { pt(146, 22, 4, 88, BOIS2); pt(134, 28, 28, 3, BOIS); for (const x of [136, 146, 157]) pt(x, 24, 3, 4, GRIS); });
-      objet(() => { ligne(124, 79, 137, 26, 1, GRIS2); }, null);
-      g.fillStyle = GRIS2; for (let x = 158; x < 200; x++) g.fillRect(x, R(24 + Math.sin((x - 158) / 42 * 1.5) * 7), 1, 1);
-      if (tape) { g.fillStyle = ORANGE; const u = (e.t * 2) % 1; g.fillRect(R(160 + u * 36), R(23 + Math.sin(u * 1.3) * 7), 3, 3); }
-      objet(() => { pt(63, 70, 3, 28, BOIS2); pt(63, 95, 22, 4, BOIS); pt(65, 99, 3, 11, BOIS2); pt(81, 99, 3, 11, BOIS2); });
-      bonhomme('max', 76, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], main: [98, 77 + tape], main2: [90, 80], clin: clin(e.t, 0), penche: 1, tete: [0, tape * .6] });
-      objet(() => { pt(86, 84, 48, 4, BOIS3); pt(90, 88, 3, 22, BOIS2); pt(127, 88, 3, 22, BOIS2); });
-      objet(() => { pt(96, 81, 14, 3, BOIS2); pt(97, 78 + tape, 11, 2, ORANGE); pt(106, 80, 2, 2, GRIS); disque(122, 78, 4, CANARD2); pt(116, 82, 13, 2, BOIS2); });
-      const l = R(20 + (e.t * 4) % 10); objet(() => { pt(126, 78, 6, 2, PAPIER); pt(131, 79, 3, l, PAPIER); for (let k = 0; k < l - 3; k += 4) pt(132, 81 + k, 1, k % 8 ? 2 : 1, NOIR); });
-    },
-    /* Équipe, Adrien : il fait atterrir l'innovation. */
-    parachute(e) {
-      const u = doux(borne((e.p - .12) / .36)), y = mix(80, SOL, u), pose = u > .985, bal = pose ? 0 : Math.sin(e.t * 1.5) * 3, x = 100 + bal;
-      parquet(30, 170);
-      objet(() => { for (const [a, b] of [[62, 1], [138, -1]]) { pt(a - 3, 98, 6, 8, CANARD2); pt(a - 4, 106, 8, 4, BOIS); } pt(84, 108, 32, 2, ORANGE); }, null);
-      g.fillStyle = CLAIR; for (const [a, b, l] of [[34, 24, 20], [150, 40, 24], [44, 60, 14]]) { g.fillRect(a, R(b - u * 10), l, 4); g.fillRect(a + 4, R(b - 3 - u * 10), l - 9, 3); }
-      const vy = pose ? SOL - 14 : y - 64, vx = pose ? 146 : x;
+    /* Équipe, sur toute la largeur : Maxime télégraphie, le message court sur le fil, Adrien atterrit. */
+    equipe(e) {
+      const tape = e.anime && Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0, k0 = -52;
+      const p1 = 96, p2 = Math.max(168, R(L * .5) - 30), ax = Math.min(p2 + 100, L - 72);
+      for (const p of [p1, p2]) objet(() => { pt(p - 2, 22, 4, 88, BOIS2); pt(p - 14, 28, 28, 3, BOIS); for (const x of [-12, -2, 9]) pt(p + x, 24, 3, 4, GRIS); });
+      objet(() => ligne(74, 79, p1 - 11, 26, 1, GRIS2), null);
+      const fil = u => 24 + Math.sin(u * Math.PI) * 9;
+      g.fillStyle = GRIS2; for (let x = p1 + 10; x < p2 - 10; x++) g.fillRect(x, R(fil((x - p1 - 10) / (p2 - p1 - 20))), 1, 1);
+      if (e.anime) { g.fillStyle = ORANGE; for (const d of [0, .12, .4]) { const u = (e.t * .35 + d) % 1; g.fillRect(R(p1 + 10 + u * (p2 - p1 - 20)) - 1, R(fil(u)) - 1, 3, 3); } }
+      objet(() => { pt(63 + k0, 70, 3, 28, BOIS2); pt(63 + k0, 95, 22, 4, BOIS); pt(65 + k0, 99, 3, 11, BOIS2); pt(81 + k0, 99, 3, 11, BOIS2); });
+      bonhomme('max', 76 + k0, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], main: [98 + k0, 77 + tape], main2: [90 + k0, 80], clin: clin(e.t, 0), penche: 1, tete: [0, tape * .6] });
+      objet(() => { pt(86 + k0, 84, 48, 4, BOIS3); pt(90 + k0, 88, 3, 22, BOIS2); pt(127 + k0, 88, 3, 22, BOIS2); });
+      objet(() => { pt(96 + k0, 81, 14, 3, BOIS2); pt(97 + k0, 78 + tape, 11, 2, ORANGE); pt(106 + k0, 80, 2, 2, GRIS); disque(122 + k0, 78, 4, CANARD2); pt(116 + k0, 82, 13, 2, BOIS2); });
+      /* Adrien, en parachute */
+      const u = doux(borne((e.p - .1) / .3)), y = mix(80, SOL, u), pose = u > .985, x = ax + (pose ? 0 : Math.sin(e.t * 1.5) * 3);
+      const vy = pose ? SOL - 9 : y - 64, vx = pose ? ax + 44 : x;
       if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, GRIS2); }, null);
-      objet(() => {
-        const r = pose ? 20 : 30, h = pose ? 9 : 14;
-        for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) { const q = Math.floor((i / w + 1) * 2.5); pt(vx + i, vy - h + j + (pose ? 5 : 0), 1, 1, q % 2 ? BLANC : ORANGE); } }
-      });
-      bonhomme('adr', x, { f: 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x + 14, 64 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x + 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
+      objet(() => { const r = pose ? 20 : 30, h = pose ? 9 : 14; for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) pt(vx + i, vy - h + j + (pose ? 9 : 0), 1, 1, Math.floor((i / w + 1) * 2.5) % 2 ? BLANC : ORANGE); } });
+      bonhomme('adr', x, { f: pose ? -1 : 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x - 14, 62 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x - 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
+    },
+    /* Accueil : ils marchent sur le mur des quatre étapes, au rythme du défilement. */
+    balade(e) {
+      const x = mix(74, L - 34, borne((e.p - .12) / .62)), f = e.sens, h = e.bouge ? Math.abs(Math.sin(x * .2)) : 0;
+      const pas = d => e.bouge ? marche(x * .2 + d) : [[-5, 0], [5, 0]];
+      bonhomme('adr', x, { f, main: [x + f * 10, 82 - h], main2: [x + f * 17, 82 - h], pieds: pas(0), chapeau: casque, clin: clin(e.t, 2) });
+      objet(() => { pt(x + f * 14 - 11, 69 - h, 22, 10, ORANGE); pt(x + f * 14 - 11, 69 - h, 22, 2, '#ffc46b'); });
+      objet(() => { pt(x + f * 9 - 2, 79 - h, 4, 3, TEINTES.adr.S); }, null);
+      const m = x - f * 0 - 46, tr = e.bouge ? 0 : Math.sin(e.t * 2) * 2;
+      bonhomme('max', m, { f, main: [m + f * 14, 80 + tr], main2: [m - f * 5, 86], pieds: pas(2), chapeau: casque, clin: clin(e.t, 0) });
+      objet(() => { pt(m + f * 14 + (f > 0 ? 1 : -5), 78 + tr, 4, 2, BOIS); pt(m + f * 14 + (f > 0 ? 5 : -13), 78 + tr, 8, 3, GRIS); });
     },
     /* Règles du jeu : la salle des coffres. */
     coffre(e) {
@@ -327,27 +331,29 @@
   };
 
   /* ---------- moteur ---------- */
+  const TAILLE = 1;                                // un pixel de dessin = un pixel de page : un bonhomme mesure 66 px
   const html = document.documentElement, systeme = matchMedia('(prefers-reduced-motion: reduce)');
   let coupe = false; try { coupe = localStorage.getItem('social-animations') === 'coupees'; } catch (e) {}
   const anime = () => !coupe && !systeme.matches;
   const plombs = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, '\'').toUpperCase().replace(/[^A-Z0-9'.&? -]/g, '');
   const scenes = [...document.querySelectorAll('canvas.scene-pixels')].filter(k => SCENES[k.dataset.scene]).map(k => {
     k.width = L; k.height = H;
-    return { k, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, v: 0, n: 0, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
+    const n = +(k.dataset.n || 0);
+    return { k, L: 200, sens: 1, etape: n, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, v: Math.max(n - 1, 0), n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
   });
   if (!scenes.length) return;
 
   const tailler = () => scenes.forEach(s => {
-    const dpr = devicePixelRatio || 1, place = s.k.parentElement.clientWidth, max = +(s.k.dataset.max || 4);
-    const e = Math.max(Math.floor(Math.min(place / L, max) * dpr) / dpr, 1);
-    s.k.style.width = L * e + 'px'; s.k.style.height = H * e + 'px';
+    const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
+    if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L) s.k.width = s.L; }
+    s.k.style.width = s.L * e + 'px'; s.k.style.height = H * e + 'px';
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
   const peindre = s => {
-    g = s.x; g.clearRect(0, 0, L, H);
+    g = s.x; L = s.L; g.clearRect(0, 0, L, H);
     const fixe = !anime();
     if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.nom === 'briques' ? s.n : s.v; }
-    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.cible - s.r) > 3, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
   };
   let avant = 0, dernierY = scrollY, tourne = false;
   const boucle = m => {
@@ -358,8 +364,8 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
-      s.t += d; s.cible += dy; s.r += (s.cible - s.r) * .28; avance(s);
-      if (s.nom === 'briques') s.v = s.v > s.n ? s.n : Math.min(s.n, s.v + d * .75);
+      s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
+      if (s.nom === 'briques' && s.p > .22) s.v = Math.min(s.n, s.v + d * .5);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
@@ -380,12 +386,6 @@
     bascule.addEventListener('click', () => { coupe = !coupe; try { localStorage.setItem('social-animations', coupe ? 'coupees' : 'actives'); } catch (e) {} dire(); tout(); });
   }
 
-  /* Accompagnements : l'étape lue pose sa brique */
-  const mur = scenes.find(s => s.nom === 'briques'), etapes = [...document.querySelectorAll('[data-etape]')];
-  if (mur && etapes.length) {
-    const lire = () => { let n = 0; etapes.forEach(e => { if (e.getBoundingClientRect().top < innerHeight * .62) n = +e.dataset.etape; }); if (n !== mur.n) { mur.n = n; if (!anime()) peindre(mur); } };
-    addEventListener('scroll', lire, { passive: true }); lire(); if (!anime()) peindre(mur);
-  }
   /* Contact : ce que l'on tape est composé en plomb (rien ne quitte la page) */
   const presse = scenes.find(s => s.nom === 'imprimerie');
   if (presse) {

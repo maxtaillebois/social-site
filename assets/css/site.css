@@ -27,6 +27,7 @@
   --bord: clamp(12px, 2vw, 28px);       /* marge entre un bloc fermé et le bord de l'écran */
   --dans: clamp(22px, 5vw, 76px);       /* marge intérieure des blocs */
   --rayon: 14px;
+  --haut-pied: clamp(24px, 4vw, 56px);
   --douce: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
@@ -88,16 +89,24 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .bouton:hover, .bouton:focus-visible, .plein .bouton:hover, .plein .bouton:focus-visible { color: var(--noir); border-color: var(--orange); }
 .bouton:hover::before, .bouton:focus-visible::before { transform: scale(70); }
 
-/* ---------- Les bonshommes ---------- */
-.scene { display: flex; justify-content: center; align-items: flex-end; min-width: 0; }
-.scene canvas { display: block; image-rendering: pixelated; flex: none; }
+/* ---------- Les bonshommes : petits, sans cadre, posés sur un filet ou sur le bord d'un bloc ---------- */
+.perche { display: flex; justify-content: flex-end; pointer-events: none; position: relative; z-index: 1; line-height: 0; }
+.perche canvas { display: block; image-rendering: pixelated; flex: none; }
+.perche.gauche { justify-content: flex-start; }
+.perche.milieu { justify-content: center; }
+.perche.filet { border-bottom: 1.5px solid var(--filet); }
+.perche.sur-pied { padding-inline: calc(var(--bord) + var(--dans)); margin-bottom: calc(-1 * var(--haut-pied)); }
 
 /* ---------- Ouverture de l'accueil ---------- */
-.ouverture { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(24px, 3vw, 56px); align-items: stretch; padding: clamp(14px, 1.6vw, 24px); padding-left: var(--dans); }
-.ouverture .texte { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 26px; padding-block: clamp(28px, 4vw, 60px); }
-.ouverture .fenetre { background: var(--blanc); border-radius: 8px; padding: clamp(20px, 3vw, 40px) 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.ouverture .dedans { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 88px); align-items: end; }
+.ouverture h1 { margin-top: 22px; }
 .corvees { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: clamp(18px, 1.6vw, 22px); }
 .corvees s { text-decoration: none; background: linear-gradient(var(--orange), var(--orange)) no-repeat 0 56% / 100% 3px; }
+
+/* Titre à gauche, bonshommes à droite, debout sur le filet qui ouvre la liste */
+.ouvrage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; }
+.ouvrage > div:first-child { padding-bottom: 22px; }
+.ouvrage p { max-width: 52ch; margin-top: 12px; }
 
 /* ---------- Tâches ---------- */
 .taches { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 96px); }
@@ -153,26 +162,21 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 
 /* ---------- Conviction ---------- */
 .conviction { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
-.conviction .grand { font-family: var(--titre); font-size: clamp(38px, 5.2vw, 78px); line-height: 1.04; color: var(--canard); margin-bottom: 26px; }
+.conviction .grand { font-family: var(--titre); font-size: clamp(34px, 4.4vw, 66px); line-height: 1.04; color: var(--canard); }
 .conviction .grand span { display: block; }
 
-/* ---------- Accompagnement : le mur se monte pendant la lecture ---------- */
-.chantier { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 84px); align-items: start; }
-.chantier .scene { position: sticky; top: 16vh; background: var(--voile); border-radius: var(--rayon); padding: clamp(36px, 7vh, 72px) 14px clamp(28px, 5vh, 52px); }
+/* ---------- Accompagnement : à chaque étape, une brique de plus ---------- */
 .etapes { list-style: none; }
-.etapes > li { padding: clamp(28px, 6vh, 64px) 0; border-top: 1.5px solid var(--filet); min-height: 62vh; }
-.etapes > li:first-child { border-top: 0; padding-top: 0; }
-.etapes h2 { margin: 4px 0 14px; }
-.etapes dl { margin-top: 26px; display: grid; gap: 14px; }
-.etapes dt { font-weight: 600; color: var(--canard); }
+.etapes > li + li { margin-top: clamp(48px, 7vw, 96px); }
+.etape { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 34px; }
+.etape h2 { margin-bottom: 14px; }
+.etape dl { display: grid; gap: 14px; }
+.etape dt { font-weight: 600; color: var(--canard); }
 .issue { margin-top: 26px; padding-top: 16px; border-top: 3px solid var(--orange); }
 
 /* ---------- Équipe ---------- */
-.associe { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px clamp(32px, 5vw, 84px); align-items: center; }
-.associe + .associe { margin-top: clamp(48px, 7vw, 100px); }
-.associe:nth-child(even) .scene { order: 2; }
-.associe .scene { background: var(--voile); border-radius: var(--rayon); padding: 34px 14px 30px; }
-.associe h2 + .role { margin: 6px 0 18px; font-weight: 600; color: var(--canard); }
+.associes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px clamp(32px, 6vw, 96px); padding-top: 34px; }
+.associes .role { margin: 6px 0 18px; font-weight: 600; color: var(--canard); }
 
 /* ---------- Règles du jeu ---------- */
 .regles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4.5vw, 64px) clamp(32px, 6vw, 96px); }
@@ -181,12 +185,10 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 /* ---------- Pages intérieures ---------- */
 .tete-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 72px); align-items: end; }
 .tete-page.seule { grid-template-columns: minmax(0, 1fr); }
-.tete-page h1 { font-size: clamp(36px, 4.6vw, 68px); }
-.tete-page .fenetre { background: var(--blanc); border-radius: 8px; padding: 26px 0 24px; overflow: hidden; }
-.bloc.tete-bloc { padding-block: clamp(20px, 2.4vw, 36px); }
-.bloc.tete-bloc .pile { padding-block: clamp(16px, 3vw, 44px); align-self: center; }
-.bloc.tete-bloc .tete-page { align-items: stretch; }
-.bloc.tete-bloc .fenetre { display: flex; flex-direction: column; justify-content: flex-end; }
+.filet + .taches li:first-child, .filet + .taches li:nth-child(2) { border-top: 0; }
+.filet + .missions { border-top: 0; }
+.filet + .regles { padding-top: 34px; }
+.tete-page h1 { font-size: clamp(32px, 4.6vw, 68px); }
 .prose { max-width: 70ch; display: flex; flex-direction: column; gap: 18px; }
 .prose h2 { font-size: clamp(24px, 2.4vw, 32px); margin-top: 18px; }
 .prose ul { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
@@ -200,6 +202,9 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .champ { display: flex; flex-direction: column; gap: 4px; }
 .champ label, .champ legend { font-size: 15px; font-weight: 600; color: var(--canard); padding: 0; }
 .champ input, .champ textarea { font: inherit; color: var(--noir); background: none; border: 0; border-bottom: 1.5px solid var(--canard); border-radius: 0; padding: 8px 0 9px; width: 100%; }
+
+.champ-message { position: relative; }
+.champ-message .perche { margin-bottom: -8px; margin-top: -26px; }
 .champ textarea { min-height: 130px; resize: vertical; border: 1.5px solid var(--canard); padding: 10px 12px; margin-top: 4px; border-radius: 4px; }
 .champ input:focus-visible, .champ textarea:focus-visible { outline: 0; border-color: var(--orange); box-shadow: 0 2px 0 var(--canard); }
 .champ .erreur { font-size: 14px; font-weight: 600; }
@@ -211,7 +216,7 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
 .retour-fiche { font-weight: 600; color: var(--canard); }
 
 /* ---------- Pied de page ---------- */
-.pied { margin: clamp(24px, 4vw, 56px) var(--bord) var(--bord); }
+.pied { margin: var(--haut-pied) var(--bord) var(--bord); }
 .pied .dedans { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px 64px; align-items: start; font-size: 16px; }
 .pied.bloc { padding-block: 44px; }
 .pied img { height: 104px; width: auto; }
@@ -249,21 +254,16 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
   body { font-size: 17px; }
   .logo img { height: 72px; }
   .menu { gap: 4px 20px; }
-  .ouverture, .tete, .conviction, .chantier, .associe, .tete-page, .duo, .regles { grid-template-columns: minmax(0, 1fr); }
-  .ouverture { padding-left: clamp(14px, 1.6vw, 24px); }
-  .ouverture .texte { padding: 30px 10px 6px; }
-  .ouverture .fenetre { min-height: 0; }
-  .associe:nth-child(even) .scene { order: 0; }
+  .ouverture .dedans, .tete, .conviction, .etape, .associes, .tete-page, .duo, .regles { grid-template-columns: minmax(0, 1fr); }
   .trio { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .trio > div { padding: 18px 0 0; border-left: 0; border-top: 1.5px solid var(--filet); }
   .trio > div:first-child { border-top: 1.5px solid var(--filet); }
-  .chantier .scene { top: 0; min-height: 0; z-index: 2; margin-inline: calc(-1 * var(--dans)); border-radius: 0; padding: 18px 0 14px; }
-  .etapes > li { min-height: 0; }
-  .etapes > li:first-child { padding-top: 12px; }
   .missions summary { grid-template-columns: minmax(0, 1fr) 22px; }
   .missions summary p { grid-column: 1; }
   .missions summary::after { grid-column: 2; grid-row: 1; }
-  .publics li { grid-template-columns: minmax(0, 1fr); }
+  .publics li, .ouvrage { grid-template-columns: minmax(0, 1fr); }
+  .ouvrage > div:first-child { padding-bottom: 0; }
+  .champ-message .perche { margin-top: 6px; }
   .pied .dedans { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 599px) {
