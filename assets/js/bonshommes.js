@@ -26,9 +26,53 @@
     ced: [
       '....................', '.......hhhhhh.......', '.....hhHHhhHHhh.....', '....hHHHhhHHHHHh....', '...hHHHHHHHHHHHHh...', '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..', '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsSSSSSSSSLLLSSS..', '..sSSSSpSSSSLLLSSp..', '...sSSSSSSsssSSSS...', '....SSSSSSSSSSSSS...', '....SSSmWWWWWmSS....', '....sSSSmWWWmSSS....', '.....sSSSSSSSSS.....', '.....ssSSSSSSSs.....', '......sssSSSss......', '........sss.........', '....................']
   };
+  /* Les visages, d'après les photos : grille de pixels fins (une case = CASE pixel de dessin), de trois quarts, tournés vers la droite */
+  const FINES = {
+    max: { peau: '#ffc7b7', yeux: [[25, 14, 17], [25, 25, 28]], pal: { a: '#ffcebf', b: '#ffc7b7', c: '#ffc6b7', d: '#ffc6b6', e: '#ffc6b5', f: '#ffc5b5', g: '#ffc3b4', h: '#f3c7b0', i: '#e7a486', j: '#ee8a80', k: '#be8060', l: '#d05a35', m: '#cf5631', n: '#bf6444', o: '#944c44', p: '#a9342c', q: '#482831', r: '#40252e', s: '#3f242d' }, rangs: [
+      '..................i.............', '..................rki...........', '..............iiiikokk...i......', '...........iiikkkkkkkkk.ri......',
+      '........kiiiiiiiiikkkokkoki.....', '.......iiiiiiikkkkkkkkokkoi.kk..', '.....kiiiikkiiiikkoookkokokoo...', '....iiiiiiiikkkkiiikosokoooor...',
+      '...iikiikiiikorqokkkkoqrororoo..', '...ikiikiiioqqqokoqrqqqrqqrrokk.', '..ikikkiikqrroooooojjjjjjorrqkk.', '..kkkkiinsrnjjfccfbbcfcbgjnqook.',
+      '.kkkkikoqrjbbffffdeddccddbbnsoik', '.kkkkoqqqjffbaffdedffceeccfgrroi', '.ikkookqqbbdaaafdddfcdecffdbjrok', 'kikkkkoojbbaaabeeddfcdefffdbjsok',
+      'ikkikkkoffcaaffdfffdcdffdcccgnqk', 'kiikikokbffaadffffdeddfdeddfbjqo', 'kkiikkkkgddaaddfffdeffdddddcbjro', 'okkikikkjcbfffcfeefdfdeedfcbbjo.',
+      '.okkkkikjdbbaffeefffddededcbfjq.', '.kkokkkkffdaaacccggedddfddbfbjq.', '.oookoofcfdaaikkoookdddfdkokkir.', '.ooookofdcdakooooooojccdjooooo..',
+      '..rqooobddbkifbbjjjjjdbjjjjbek..', '.babrooddddbfbrsrrjjjbfnjrrrrg..', '.jnfeooddbbfnsakrknjbfbnnakrkn..', '.jjnboofdbjjbfababjbdbdcnjbbaj..',
+      '.jfjnomdbefbjbjjjjbdcdbdnjjjjf..', '.bannmmbdbjbbfbccbbcdccbnjbbfbj.', '.bbngmmfcfbaabbbcbbbdbbddnbeebb.', '..bnblmjdcdaecdbdbfjbbbbfcnfbbd.',
+      '..bbjmmldcbdcdcdbjjcfbdacfpbbbf.', '...bbpmmbbdcdbdbjbjfbjbgbjnjfbb.', '...bdpmmjcbcbdjjbfbnoojjnogfjcj.', '.....plmjbjbdbpmmlmlmppppmlpjcj.',
+      '......pmmjjfbpmllmjmlmlplmmlpip.', '......pllmjjbmmpspppppppppsmljp.', '......ppmmmjglpgjqhaaaaahqjmmjp.', '......pmpmmmjmmdbjnnaaaaojbpmpp.',
+      '.......ppmmmmmmjbfdjjjjjjfcpmm..', '.......ppmpmmmmmgbbbdggbbfjplp..', '........pplmpmmmmbblmlmmjbmpmp..', '........ppmpmljmlljmplpmmjmmp...',
+      '.........ppmlpmljmmlmpmplmllp...', '..........ppmpmmmlmmmmmmmmmpp...', '...........ppplpmmjmmmmmmpmp....', '............pppmmmlpmmmmmmpp....',
+      '.............ppmpmppmpmpmpp.....', '...............ppppmplpppp......', '.................ppppppp........'] },
+    adr: { peau: '#fccca3', yeux: [[25, 14, 19], [25, 26, 29]], pal: { a: '#fad4b1', b: '#fccda4', c: '#fdcca4', d: '#fccca3', e: '#fccca2', f: '#fbcca3', g: '#f4b792', h: '#e79c7c', i: '#e69b7a', j: '#cf7d67', k: '#a6665a', l: '#8d503e', m: '#61372f', n: '#5f362e', o: '#5e362e', p: '#3d2529', q: '#322028', r: '#312027', s: '#301f27', t: '#301e26' }, rangs: [
+      '..............mnmllknomo.........', '...........mlkkkkkkkkkkolk.......', '.........omonmmqsqmokkllmll......', '.......mnnomnmnmmqrqmnkkonkl.....',
+      '......ommmtmklllllmqnqmllqlnk....', '.....mmosqssqommolllqmsnlqkmk....', '....omsqssrssqrsqmolqnsmmsmnk....', '...mommnmmqsqnoqqqsmmsrqoqnpmm...',
+      '...mmoqsnmnmosqqsrqqnmqsqqmkmnm..', '..onqssqsqssqskkkkqsqmomrkbbkqm..', '..mnqnnsqqkkkhiiiiiiinnmhbbbbkom.', '..nmomqqqkihiebfdddddbbdddbbbdom.',
+      '.nmnnsmrkhhhbffddbbcbdbbbbbbbbipl', '.omqqmnmihhhfffdddddbbdcbbbbbbbpk', '.orqmmmkhihedddfddddddcdbdcdbbdhn', '.nqqmnniiihbddffdddfddcdddccbddfm',
+      '.rsmsnnkihhhdffffdeddddddddbbbbbq', '.srosnoohhihbdffdbdddfbdddbbbbbbs', '.srsqonmkihhedddddddddcddbbdbbbbq', '.srrqsomkiihhddffddddccdbbcdbbdd.',
+      '.sssrrqqihhhhdffdddddddbbdbbfddb.', '.srrrqrihhhhhksqsrstkebbbbekqsqk.', '.srrqqrhhhhhsrqsqrsqqifbbbkrqqsq.', 'ebeqqqrhihhkkiihiikkkkbbdhkkkiih.',
+      'ikebtsqiihhhiikqqqrkkkhbbkkqrshh.', 'iikejqsiihhhhkqkkqkqkkibbkqkqkpi.', 'ihikiqsihhihhhiakkaaikhbbkakkaif.', 'igkkhqqhiihffdbfbfdhihibdihbebbb.',
+      '.hkkhhqiihbfdddbhhhhbhhhbdihhbbb.', '.hhkhhqkihedddddfdbbdhhhdbhebbbb.', '..hhkimmhiifffdddbbdbhhhbdibbbbb.', '..ihihomiihdfddddddbbihhbehbbbbb.',
+      '...ihiomkhhheddddddejjhheadhbbbb.', '.....qqomhhifdffddhhkhhheabkbbbh.', '......smmmihheffehebkjjhbddkhbdh.', '......smnmkiiibbhfedhmsqiimhdhb..',
+      '.......nmmmkhheiolllmomqsqmnnhb..', '........mnnlmignoonmommonmnmmni..', '........nnnloijoqtkiiikkkiiqnml..', '........qonnomjnielllllllllbko...',
+      '.......ksnnonnomiedbiiiiiibfmn...', '.........qononnnnebeeiiiiifbo....', '........hssmtmnnmieehnomnieko....', '.........kqsqntmmmieelmnmgio.....',
+      '..........k.srqqmmmllllllnlo.....', '............k.sqqmnoolmolmo......', '................qqqnmmnnmnq......', '..................qqsmqmot.......'] },
+    ced: { peau: '#f3b58b', yeux: [[23, 15, 19], [23, 26, 29]], pal: { a: '#f5c49f', b: '#f3b68b', c: '#f2b68b', d: '#f3b58b', e: '#f2b58b', f: '#f2b58a', g: '#f3b48a', h: '#e39874', i: '#dd8c6b', j: '#dd8b6a', k: '#dc8b6a', l: '#d07a62', m: '#b05a4f', n: '#6f403a', o: '#312027', p: '#2c1e27', q: '#2b1f26', r: '#2b1e26', s: '#2b1e25', t: '#2b1d26', u: '#2a1d25' }, rangs: [
+      '............tppnnnnnnnp.........', '.........rptrprrptrppnnnn.......', '.......pqprprnurrprprpqpnnn.....', '......rpprunnptnnrptnrnprnnn....',
+      '.....pruppnttpnrpnnnptpprpnnn...', '....urrtntptptrpptpttpttppurnn..', '...rqrpnprtptptpmmmjjjjijmpppn..', '...rqrtrrrpprmmmjicecccefckprpn.',
+      '..rrrrrrrtmmijjbbddeceedbbegmrp.', '..rttrrtpmikiefdegdeeggebbddfmp.', '..rrrrrtmkiijfcegffedgdcbdcbbctp', '.urrrrttmiiiccceeffeecccccccbblp',
+      '.trrrrtmkiiicfeecffecceecccedbbr', '.rrrttrmikiieggeeegfeeeeccddeccp', '.rrptrrmkkiigeffggfefggecedecedk', '.rrrrrpmkkiieffggffeeecceefceedk',
+      '.trqrrrpkijiccffffceefceeccceccb', '.trrrtrrikkifeeeffgeffdedceeecbb', '.trttrrtjjijigefeggeeggdeeggfcbd', '.rttrrpmkkijjbfeggeeggdbddgbbdgb',
+      '.trrqrriiiiijnnnnnnnhdcdebbnnnnh', '.tprrruiiiijnnnnputtmifdegmptonn', 'ccfpprrjjjimmjjijjmmmmgdbmmmiiim', 'kmectrpijiikjjmoooommmjbbmmpptii',
+      'ikmgipujiiiimouaooapmmibbmaosaoi', 'ijjmippiiiijijcgbcdckmibblcgdbbi', 'kgmmmkmkkijcccgiiiibjijbbldiiibb', 'ihmmkiiijjceeedcdgdeijibblbdbbbd',
+      '.hmmikikkiceeeceddcbjijbblgccddb', '.iimkiiikieecccedccdijibbgmccbbc', '..iimkikkidccbbbbcbimcbbacmbbbbc', '..iijiikjjkddddbdbkmhfbbggmmdbbb',
+      '...jimkkkkjiddbbdjbmkoojjmobidbi', '......jkkkkjjfbbmfbbmmmmmmfbmjbi', '......kkkkkkmcjmbcbdfbijjbbbbmc.', '......mkkkkdmbmbbbgdbbgbbffbfmf.',
+      '.......kjkkbmdmbommmmmmmmmmobmg.', '.......mkkibmbibloaaaaaaaaolfbi.', '........kkkgkbbbbkmmaaaaamlbbf..', '........mkkibidbbcdklllklkcbbk..',
+      '.........mjiijdbcbdbdddggcbdc...', '..........mjjdkgdgdbcmmmmddgk...', '...........mjkkkdcecbdcceddc....', '............mkjkbcceecccedfk....',
+      '..............mjjcdefcdddbc.....', '................mijdggggggi.....', '..................mjiijjij......'] }
+  };
+  const CASE = 2 / 3, D = 3;
   const PEAU = { S: '#efb594', L: '#fbcfb2', s: '#d18e6e', p: '#ee9f86', W: '#ffffff', m: '#a34a42' };
   const TEINTES = {
-    max: { ...PEAU, H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
+    max: { ...PEAU, S: '#f3b5a4', s: '#d98877', H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
            haut: '#cdd1d4', haut2: '#a3a9ae', haut3: '#e4e7e8', bas: '#33436b', bas2: '#232f4e', signe: '#2456b8' },
     adr: { ...PEAU, S: '#e9ab87', L: '#f6c6a6', H: '#6b4327', h: '#8f6038', d: '#472a17', n: '#3d2415', E: '#3a6485', b: '#5a3b28', B: '#3b2417', r: '#6b4327',
            haut: '#1f5c3b', haut2: '#143f28', haut3: '#2f7a50', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' },
@@ -39,8 +83,9 @@
   /* ---------- outils de dessin ---------- */
   const toile = (l, h) => { const c = document.createElement('canvas'); c.width = l; c.height = h; return c; };
   const R = Math.round, borne = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), doux = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
-  const couche = toile(LMAX, H), ombre = toile(LMAX, H), masse = toile(LMAX, H);
+  const couche = toile(LMAX * D, H * D), ombre = toile(LMAX * D, H * D), masse = toile(LMAX * D, H * D);
   const c = couche.getContext('2d'), o = ombre.getContext('2d'), m = masse.getContext('2d');
+  for (const k of [c, o, m]) { k.scale(D, D); k.imageSmoothingEnabled = false; }
   let fils = GRIS2;                                 // teinte des rails et des fils, plus claire sur le fond bleu
   let g;                                            // contexte de la scène en cours
   const pt = (x, y, l, h, teinte) => { c.fillStyle = teinte; c.fillRect(R(x), R(y), l, h); };
@@ -54,17 +99,17 @@
   const objet = (fn, bord = NOIR) => {
     c.clearRect(0, 0, L, H); fn();
     if (bord) {
-      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, L, H); o.drawImage(couche, 0, 0);
+      o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, L, H); o.drawImage(couche, 0, 0, L * D, H * D, 0, 0, L, H);
       o.globalCompositeOperation = 'source-in'; o.fillStyle = bord; o.fillRect(0, 0, L, H);
-      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.drawImage(ombre, x, y); m.drawImage(ombre, x, y); }
+      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.drawImage(ombre, 0, 0, L * D, H * D, x, y, L, H); m.drawImage(ombre, 0, 0, L * D, H * D, x, y, L, H); }
     }
-    g.drawImage(couche, 0, 0);
+    g.drawImage(couche, 0, 0, L * D, H * D, 0, 0, L, H);
   };
   /* sur le fond bleu, un liseré clair d'un pixel détache les silhouettes, comme une vignette découpée */
   const lisere = () => {
     m.globalCompositeOperation = 'source-in'; m.fillStyle = '#edf3f4'; m.fillRect(0, 0, L, H); m.globalCompositeOperation = 'source-over';
     g.globalCompositeOperation = 'destination-over';
-    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(masse, x, y);
+    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(masse, 0, 0, L * D, H * D, x, y, L, H);
     g.globalCompositeOperation = 'source-over';
   };
   const coude = (ax, ay, bx, by, l, sens) => {
@@ -120,12 +165,19 @@
       /* tête */
       const ft = q.regard || f, [tx, ty] = q.tete || [0, 0], hx = R(ex + tx + (ft > 0 ? -9 : -11)), hyy = R(ey - 21 + ty), map = TETES[qui];
       pt(ex - 3 + tx, ey - 3, 7, 4, T.s);
-      map.forEach((rang, j) => [...rang].forEach((k, i) => {
+      const F = FINES[qui];
+      if (F) {
+        const lg = F.rangs[0].length, ht = F.rangs.length, x0 = ex + tx - lg * CASE / 2, y0 = Math.round((ey + 2 + ty - ht * CASE) * D) / D;
+        const px = Math.round(x0 * D) / D, u = (i, j, n, teinte) => { c.fillStyle = teinte; c.fillRect(px + (ft > 0 ? i : lg - i - n) * CASE, y0 + j * CASE, n * CASE, CASE); };
+        F.rangs.forEach((rang, j) => [...rang].forEach((k, i) => { if (k !== '.') u(i, j, 1, F.pal[k]); }));
+        if (q.clin) F.yeux.forEach(([j, a, b]) => { u(a, j, b - a + 1, F.peau); u(a, j + 1, b - a + 1, '#3a2226'); });
+        if (q.chapeau) q.chapeau.fin(u, lg, F.yeux);
+      } else map.forEach((rang, j) => [...rang].forEach((k, i) => {
         if (k === '.') return;
         if (q.clin && (k === 'E' || k === 'W') && (j === 11 || j === 12)) k = j === 12 ? 's' : 'S';
         pt(hx + (ft > 0 ? i : 20 - i), hyy + j, 1, 1, T[k]);
       }));
-      if (q.chapeau) q.chapeau(hx, hyy, f);
+      if (q.chapeau && !F) q.chapeau(hx, hyy, f);
     });
     let tenu;                                       // position réelle de la main, bras tendu compris
     objet(() => { tenu = bras(ex - 4 * f, ey + 3, q.main || [ex - 7 * f, hy + 3], false); });
@@ -146,6 +198,17 @@
   const vapeur = (x, y, t, teinte = GRIS) => { g.fillStyle = teinte; for (let k = 0; k < 3; k++) { const v = (t * .5 + k / 3) % 1; if (v < .85) g.fillRect(R(x + Math.sin(v * 6 + k) * 2), R(y - v * 14), v < .5 ? 2 : 1, 2); } };
   const casque = (hx, hy, f) => { pt(hx + (f > 0 ? 2 : 1), hy + 1, 17, 5, ORANGE); pt(hx + 5, hy - 1, 11, 3, ORANGE); pt(hx + (f > 0 ? 3 : 0), hy + 6, 18, 2, OR2); pt(hx + 9, hy - 2, 3, 7, '#ffc46b'); };
   const lunettes = (hx, hy, f) => { for (const d of f > 0 ? [7, 14] : [2, 9]) { pt(hx + d - 1, hy + 10, 5, 1, NOIR); pt(hx + d - 1, hy + 13, 5, 1, NOIR); pt(hx + d - 2, hy + 11, 1, 2, NOIR); pt(hx + d + 3, hy + 11, 1, 2, NOIR); } };
+
+  /* les mêmes accessoires sur les visages fins : u(colonne, rang, longueur, teinte) */
+  casque.fin = (u, lg) => {
+    const dome = [[8, 17], [5, 23], [3, 27], [2, 29], [1, 31], [1, 31], [0, 32], [0, 32], [0, 32], [0, 32], [0, 32]];
+    dome.forEach(([a, n], j) => { u(a, j - 2, n, j > 8 ? '#dd9330' : ORANGE); u(14, j - 2, 5, '#ffc46b'); });
+    for (const j of [9, 10]) u(-1, j, lg + 5, OR2);
+  };
+  lunettes.fin = (u, lg, yeux) => {
+    yeux.forEach(([j, a, b]) => { u(a - 2, j - 2, b - a + 5, NOIR); u(a - 2, j + 3, b - a + 5, NOIR); for (let k = -1; k < 3; k++) { u(a - 2, j + k, 1, NOIR); u(b + 2, j + k, 1, NOIR); } });
+    u(yeux[0][2] + 2, yeux[0][0], yeux[1][1] - yeux[0][2] - 4, NOIR); u(5, yeux[0][0], yeux[0][1] - 7, NOIR);
+  };
 
   /* alphabet de plomb, 3 × 5 */
   const ABC = {};                                   // cinq rangées de trois bits par lettre
@@ -308,7 +371,7 @@
       objet(() => { pt(36, 82, 11, 2, k2); pt(37, 82, 9, 1, BLANC); });
       if (eclat > 0) {                               // la lumière : sur lui d'abord, puis dans l'air
         const l = g.createLinearGradient(ix, 0, 6, 0); l.addColorStop(0, `rgba(190,238,255,${.55 * eclat})`); l.addColorStop(.45, `rgba(150,222,255,${.34 * eclat})`); l.addColorStop(.8, 'rgba(150,222,255,0)');
-        g.globalCompositeOperation = 'source-atop'; g.fillStyle = l; g.fillRect(0, 40, ix, 62);
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = l; g.fillRect(0, 30, ix, 72);
         g.globalCompositeOperation = 'destination-over';
         for (let x = 0; x < ix; x += 2) { const v = 1 - x / ix, h = 11 + v * 24; g.fillStyle = `rgba(190,238,255,${(.34 * eclat * (1 - v * .92)).toFixed(3)})`; g.fillRect(x, R(63 - h), 2, R(Math.min(63 + h, 84) - R(63 - h))); }
         g.globalCompositeOperation = 'source-over';
@@ -333,11 +396,11 @@
       if (!pris) objet(() => combine(tx + s, 60 - (s ? 1 : 0)));
       if (sonne) { g.fillStyle = ORANGE; for (const d of [-1, 1]) for (const [r, h] of [[17, 3], [21, 5]]) for (let k = -h; k <= h; k++) g.fillRect(R(tx + d * (r - k * k * .12)), 60 + k, 1, 1); }
       const parle = oreille > .95 && Math.sin(e.t * 2.1) > -.2 ? Math.abs(Math.sin(e.t * 6)) : 0;
-      const m0 = [x - 7 * f, SOL - 21], me = [x - 4, 65], mt = [tx - 4, 62];
+      const m0 = [x - 7 * f, SOL - 21], me = [x - 9, 66], mt = [tx - 4, 62];
       const main = tend > .02 && oreille < .02 ? [mix(m0[0], mt[0], tend), mix(m0[1], mt[1], tend)] : oreille > 0 ? [mix(mt[0], me[0], oreille), mix(mt[1], me[1], oreille)] : m0;
       const ph = x * .2 * f;
       const [ux, uy] = bonhomme('adr', x, { f, pieds: marcheur ? marche(ph) : [[-5, 0], [5, 0]], main: marcheur ? [x - 4 * f + Math.sin(ph) * 7, SOL - 23] : main, main2: marcheur ? [x + 5 * f - Math.sin(ph) * 7, SOL - 23] : oreille > .95 ? [x + 13, SOL - 34 - parle * 5] : undefined,
-        penche: tend * 2, tete: [0, sonne && t < 2.9 ? -1 : parle * .8], clin: clin(e.t, 2) });
+        coude: oreille > .5 ? -1 : 1, penche: tend * 2, tete: [0, sonne && t < 2.9 ? -1 : parle * .8], clin: clin(e.t, 2) });
       if (pris) {
         const hx = ux + oreille, hy = uy - 2;
         objet(() => { for (let k = 0; k <= 24; k++) { const v = k / 24; pt(mix(hx + 3, tx - 9, v), mix(hy + 8, 76, v) + Math.sin(v * Math.PI) * 9 + (k % 2), 1, 1, OR2); } }, null);
@@ -349,7 +412,7 @@
     journal(e) {
       const D = 13, t = e.anime ? (e.t + 1) % D : 6.5, x = 42, bas = phase(t, 5, 5.9) - phase(t, 9.6, 10.4);
       const regard = t < 6.9 ? -1 : t < 8.3 ? 1 : -1, souffle = e.anime ? Math.sin(e.t * 1.4) * .6 * (1 - bas) : 0;
-      const haut = R(mix(45, 78, bas) + souffle), h = R(mix(47, 21, bas)), CUIR = '#9a5230', CUIR2 = '#6f371d', CUIR3 = '#bd7148';
+      const haut = R(mix(39, 78, bas) + souffle), h = R(mix(53, 21, bas)), CUIR = '#9a5230', CUIR2 = '#6f371d', CUIR3 = '#bd7148';
       objet(() => { pt(x - 25, 56, 51, 46, CUIR); pt(x - 22, 54, 45, 3, CUIR); pt(x - 22, 55, 45, 1, CUIR3); for (const d of [-13, 0, 13]) for (const y of [63, 73]) pt(x + d, y, 2, 2, CUIR2); pt(x - 28, 106, 4, 4, BOIS2); pt(x + 25, 106, 4, 4, BOIS2); pt(x - 26, 94, 53, 12, CUIR2); });
       const my = haut + R(h * .55);
       bonhomme('ced', x, { f: -1, regard, hanche: 19, assis: true, pieds: [[7, 0], [13, 0]], main: [x + 24, my], main2: [x - 25, my], clin: clin(e.t, 1) || (t > 8.2 && t < 8.35), tete: [0, bas > .9 ? -1 : 0] });
@@ -452,7 +515,7 @@
   const anime = () => !coupe && !systeme.matches;
   const plombs = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, '\'').toUpperCase().replace(/[^A-Z0-9'.&? -]/g, '');
   const scenes = [...document.querySelectorAll('canvas.scene-pixels')].filter(k => SCENES[k.dataset.scene]).map(k => {
-    k.width = L; k.height = H;
+    k.width = L * D; k.height = H * D;
     const n = +(k.dataset.n || 0);
     return { k, fonce: !k.closest('.clair'), L: 200, sens: 1, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, q: 0, v: 0, n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
   });
@@ -460,12 +523,12 @@
 
   const tailler = () => scenes.forEach(s => {
     const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
-    if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L) s.k.width = s.L; }
+    if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L * D) s.k.width = s.L * D; }
     s.k.style.width = s.L * e + 'px'; s.k.style.height = H * e + 'px';
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
   const peindre = s => {
-    g = s.x; L = s.L; g.clearRect(0, 0, L, H); m.clearRect(0, 0, L, H); fils = s.fonce ? CLAIR : GRIS2;
+    g = s.x; L = s.L; g.setTransform(D, 0, 0, D, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, L, H); m.clearRect(0, 0, L, H); fils = s.fonce ? CLAIR : GRIS2;
     const fixe = !anime();
     if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.v; }
     SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, x: s.pos ?? -60, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && s.bouge, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
