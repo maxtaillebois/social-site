@@ -142,11 +142,6 @@
     for (let k = 0; k < 5; k++) { const b = a + k * 1.2566; ligne(x, y, x + Math.cos(b) * r * .7, y + Math.sin(b) * r * .7, r > 14 ? 4 : 2, t1); }
     disque(x, y, R(r * .24), t1); pt(x - 1, y - 1, 3, 3, NOIR);
   });
-  const horloge = (x, y, h) => objet(() => {
-    disque(x, y, 13, BOIS); disque(x, y, 11, PAPIER);
-    for (let k = 0; k < 12; k++) pt(x + Math.cos(k * .5236) * 9, y + Math.sin(k * .5236) * 9, 1, 1, NOIR);
-    ligne(x, y, x + Math.sin(h) * 5, y - Math.cos(h) * 5, 2, CANARD); ligne(x, y, x + Math.sin(h * 12) * 8, y - Math.cos(h * 12) * 8, 1, NOIR); pt(x - 1, y - 1, 3, 3, ORANGE);
-  });
   const parquet = () => {};                          // le sol, c'est la page : un filet ou le bord d'un bloc
   const vapeur = (x, y, t, teinte = GRIS) => { g.fillStyle = teinte; for (let k = 0; k < 3; k++) { const v = (t * .5 + k / 3) % 1; if (v < .85) g.fillRect(R(x + Math.sin(v * 6 + k) * 2), R(y - v * 14), v < .5 ? 2 : 1, 2); } };
   const casque = (hx, hy, f) => { pt(hx + (f > 0 ? 2 : 1), hy + 1, 17, 5, ORANGE); pt(hx + 5, hy - 1, 11, 3, ORANGE); pt(hx + (f > 0 ? 3 : 0), hy + 6, 18, 2, OR2); pt(hx + 9, hy - 2, 3, 7, '#ffc46b'); };
@@ -191,24 +186,32 @@
 
   /* ---------- les scènes ---------- */
   const SCENES = {
-    /* Accueil : la machine à retrouver le temps. Le défilement tourne la manivelle et remonte l'horloge. */
+    /* Accueil : la grande horloge. Chacun tourne la manivelle d'un rouage ; les deux entraînent la couronne dentée,
+       donc l'aiguille, et le temps gagné se colore en orange. Elle tourne seule, et plus vite quand on fait défiler. */
     rouages(e) {
-      const a = e.r * .011, monte = borne(e.p * 2.1 - .95), hy = 66 - monte * 40 - 6;
-      parquet(4, 196);
-      objet(() => { pt(62, 40, 5, 70, BOIS2); pt(104, 26, 5, 84, BOIS2); pt(58, 106, 56, 4, BOIS); });
-      objet(() => { pt(150, 4, 4, 106, BOIS2); pt(122, 4, 60, 4, BOIS); pt(126, 8, 2, 4, GRIS2); pt(172, 8, 2, 4, GRIS2); });
-      objet(() => { ligne(127, 15, 127, hy - 13, 1, BOIS3); ligne(127, 12, 173, 12, 1, BOIS3); disque(127, 12, 3, GRIS); disque(173, 12, 3, GRIS); }, null);
-      horloge(127, hy, a * .35);
-      roue(64, 66, 22, 12, a, CANARD, CANARD2);
-      roue(98, 49, 13, 8, -a * 1.5 + .2, ORANGE, OR2);
-      roue(101, 81, 10, 7, -a * 1.72, GRIS, GRIS2);
-      const mx = 48 + Math.cos(a) * 8, my = 72 + Math.sin(a) * 8;
-      objet(() => { disque(48, 72, 4, GRIS2); ligne(48, 72, mx, my, 3, GRIS); pt(mx - 2, my - 2, 4, 4, BOIS); });
-      bonhomme('max', 26, { f: 1, main: [mx, my], main2: [mx + 1, my - 2], penche: 2 + Math.cos(a) * 2, pieds: [[-7, 0], [6, 0]], clin: clin(e.t, 0), coude: 1 });
-      const tire = Math.sin(a * 1.2) * 6, m1 = 58 + tire, m2 = 58 - tire;
-      objet(() => ligne(173, 14, 173, SOL - 3, 1, BOIS3), null);
-      objet(() => { cercle(177, SOL - 3, 4, BOIS3); cercle(177, SOL - 2, 5, BOIS2); }, null);
-      bonhomme('adr', 185, { f: -1, main: [173, m1 + 14], main2: [173, m2 + 6], penche: tire * .4, pieds: [[-7, 0], [6, 0]], clin: clin(e.t, 2), tete: [0, 0] });
+      const A = -1.5708 + (e.anime ? e.t * .42 + e.r * .004 : .75), cx = 100, cy = 53, py = 70;
+      const tour = ((A + 1.5708) % 6.2832 + 6.2832) % 6.2832;
+      const engrene = x => { const b = Math.atan2(py - cy, x - cx); return -3 * A + 4 * b + Math.PI * 7 / 8; };   // dents dans les creux
+      const ga = engrene(47), da = engrene(153);
+      objet(() => { pt(83, 84, 5, 23, BOIS2); pt(112, 84, 5, 23, BOIS2); pt(74, 106, 52, 4, BOIS); pt(45, py, 5, 40, BOIS2); pt(151, py, 5, 40, BOIS2); pt(40, 107, 15, 3, BOIS); pt(146, 107, 15, 3, BOIS); });
+      objet(() => {                                  // la couronne et ses vingt-quatre dents
+        for (let k = 0; k < 24; k++) { const b = A + k * .2618; ligne(cx + Math.cos(b) * 37, cy + Math.sin(b) * 37, cx + Math.cos(b) * 42, cy + Math.sin(b) * 42, 4, CANARD2); }
+        disque(cx, cy, 39, CANARD2); disque(cx, cy, 35, CANARD);
+      });
+      objet(() => {                                  // le cadran, et la part de temps gagnée
+        disque(cx, cy, 32, PAPIER);
+        for (let y = -27; y <= 27; y++) for (let x = -27; x <= 27; x++) if (x * x + y * y < 740 && ((Math.atan2(y, x) + 1.5708 + 6.2832) % 6.2832) < tour) pt(cx + x, cy + y, 1, 1, '#f6cd8b');
+        for (let k = 0; k < 12; k++) { const b = k * .5236, gros = k % 3 === 0; pt(cx + Math.cos(b) * 28 - (gros ? 1 : 0), cy + Math.sin(b) * 28 - (gros ? 1 : 0), gros ? 3 : 2, gros ? 3 : 2, NOIR); }
+        const h = A / 12 - 2.2; ligne(cx, cy, cx + Math.cos(h) * 15, cy + Math.sin(h) * 15, 4, CANARD);
+        ligne(cx, cy, cx + Math.cos(A) * 24, cy + Math.sin(A) * 24, 3, NOIR); disque(cx, cy, 3, ORANGE);
+      });
+      roue(47, py, 13, 8, ga, ORANGE, OR2); roue(153, py, 13, 8, da, ORANGE, OR2);
+      const tourner = (qui, x, f, rx, a, d) => {
+        const mx = rx + Math.cos(a) * 8, my = py + Math.sin(a) * 8;
+        objet(() => { ligne(rx, py, mx, my, 3, GRIS); disque(rx, py, 2, GRIS2); pt(mx - 2, my - 2, 5, 5, BOIS); });
+        bonhomme(qui, x, { f, main: [mx, my], main2: [mx - f, my - 2], penche: f * (2 + Math.cos(a) * f * 2), pieds: [[-7, 0], [6, 0]], clin: clin(e.t, d), coude: 1 });
+      };
+      tourner('max', 24, 1, 47, ga, 0); tourner('adr', 176, -1, 153, da, 2);
     },
     /* Bas de l'accueil : la machine tourne, ils ont le temps d'un café. */
     pause(e) {
@@ -515,7 +518,7 @@
   /* Accompagnement : ouvrir un volet envoie la draisine à la gare du même numéro */
   scenes.filter(s => s.nom === 'draisine').forEach(s => s.k.addEventListener('etape', ev => { s.n = ev.detail; if (!anime()) peindre(s); }));
 
-  /* Accueil : ouvrir un volet donne un tour de manivelle */
+  /* Accueil : ouvrir un volet accélère la grande horloge */
   scenes.filter(s => s.nom === 'rouages').forEach(s => s.k.addEventListener('etape', () => { s.elan = 260; }));
 
   /* Contact : ce que l'on tape est composé en plomb (rien ne quitte la page) */
