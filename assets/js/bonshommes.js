@@ -35,8 +35,9 @@
   /* ---------- outils de dessin ---------- */
   const toile = (l, h) => { const c = document.createElement('canvas'); c.width = l; c.height = h; return c; };
   const R = Math.round, borne = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), doux = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v;
-  const couche = toile(LMAX, H), ombre = toile(LMAX, H);
-  const c = couche.getContext('2d'), o = ombre.getContext('2d');
+  const couche = toile(LMAX, H), ombre = toile(LMAX, H), masse = toile(LMAX, H);
+  const c = couche.getContext('2d'), o = ombre.getContext('2d'), m = masse.getContext('2d');
+  let fils = GRIS2;                                 // teinte des rails et des fils, plus claire sur le fond bleu
   let g;                                            // contexte de la scène en cours
   const pt = (x, y, l, h, teinte) => { c.fillStyle = teinte; c.fillRect(R(x), R(y), l, h); };
   const ligne = (x0, y0, x1, y1, e, teinte) => {
@@ -51,9 +52,16 @@
     if (bord) {
       o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, L, H); o.drawImage(couche, 0, 0);
       o.globalCompositeOperation = 'source-in'; o.fillStyle = bord; o.fillRect(0, 0, L, H);
-      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(ombre, x, y);
+      for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.drawImage(ombre, x, y); m.drawImage(ombre, x, y); }
     }
     g.drawImage(couche, 0, 0);
+  };
+  /* sur le fond bleu, un liseré clair d'un pixel détache les silhouettes, comme une vignette découpée */
+  const lisere = () => {
+    m.globalCompositeOperation = 'source-in'; m.fillStyle = '#edf3f4'; m.fillRect(0, 0, L, H); m.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'destination-over';
+    for (const [x, y] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(masse, x, y);
+    g.globalCompositeOperation = 'source-over';
   };
   const coude = (ax, ay, bx, by, l, sens) => {
     let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 1;
@@ -183,7 +191,7 @@
     draisine(e) {
       const P = gare(L, e.n), x = e.anime ? e.x : P - 74;
       g.fillStyle = BOIS2; for (let k = 4; k < L; k += 12) g.fillRect(k, 110, 6, 1);
-      g.fillStyle = GRIS2; g.fillRect(0, 108, L, 2);
+      g.fillStyle = fils; g.fillRect(0, 108, L, 2);
       objet(() => { pt(P - 1, 70, 3, 38, BOIS2); pt(P - 13, 52, 27, 20, CANARD); pt(P - 11, 54, 23, 16, CANARD2); pt(P - 10, 55, 21, 14, CANARD); lettre(String(e.n), P - 3, 57, BLANC, 2); });
       const a = Math.sin(x * .055) * .42, gx = x - Math.cos(a) * 15, gy = 68 - Math.sin(a) * 15, dx = x + Math.cos(a) * 15, dy = 68 + Math.sin(a) * 15;
       const plie = y => 24 - Math.max(0, (y - 66) * .6);
@@ -235,9 +243,9 @@
       const tape = e.anime && Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0, k0 = -52;
       const p1 = 96, p2 = Math.max(168, R(L * .5) - 30), ax = Math.min(p2 + 100, L - 72);
       for (const p of [p1, p2]) objet(() => { pt(p - 2, 22, 4, 88, BOIS2); pt(p - 14, 28, 28, 3, BOIS); for (const x of [-12, -2, 9]) pt(p + x, 24, 3, 4, GRIS); });
-      objet(() => ligne(74, 79, p1 - 11, 26, 1, GRIS2), null);
+      objet(() => ligne(74, 79, p1 - 11, 26, 1, fils), null);
       const fil = u => 24 + Math.sin(u * Math.PI) * 9;
-      g.fillStyle = GRIS2; for (let x = p1 + 10; x < p2 - 10; x++) g.fillRect(x, R(fil((x - p1 - 10) / (p2 - p1 - 20))), 1, 1);
+      g.fillStyle = fils; for (let x = p1 + 10; x < p2 - 10; x++) g.fillRect(x, R(fil((x - p1 - 10) / (p2 - p1 - 20))), 1, 1);
       if (e.anime) { g.fillStyle = ORANGE; for (const d of [0, .12, .4]) { const u = (e.t * .35 + d) % 1; g.fillRect(R(p1 + 10 + u * (p2 - p1 - 20)) - 1, R(fil(u)) - 1, 3, 3); } }
       objet(() => { pt(63 + k0, 70, 3, 28, BOIS2); pt(63 + k0, 95, 22, 4, BOIS); pt(65 + k0, 99, 3, 11, BOIS2); pt(81 + k0, 99, 3, 11, BOIS2); });
       bonhomme('max', 76 + k0, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], main: [98 + k0, 77 + tape], main2: [90 + k0, 80], clin: clin(e.t, 0), penche: 1, tete: [0, tape * .6] });
@@ -246,14 +254,14 @@
       /* Adrien, en parachute */
       const u = doux(borne((e.p - .1) / .3)), y = mix(80, SOL, u), pose = u > .985, x = ax + (pose ? 0 : Math.sin(e.t * 1.5) * 3);
       const vy = pose ? SOL - 9 : y - 64, vx = pose ? ax + 44 : x;
-      if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, GRIS2); }, null);
+      if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, fils); }, null);
       objet(() => { const r = pose ? 20 : 30, h = pose ? 9 : 14; for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) pt(vx + i, vy - h + j + (pose ? 9 : 0), 1, 1, Math.floor((i / w + 1) * 2.5) % 2 ? BLANC : ORANGE); } });
       bonhomme('adr', x, { f: pose ? -1 : 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x - 14, 62 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x - 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
     },
     /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
     geometres(e) {
-      const ax = 20, lx = ax + 25, x = lx + 62 + Math.min(L - lx - 84, TRAJET) * borne(((e.anime ? e.q : .6) - .1) / .85), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
-      const f = e.bouge ? (e.p > e.q ? 1 : -1) : -1, mx = x + (e.bouge ? f : -1) * 13;
+      const ax = 20, lx = ax + 25, x = lx + 62 + Math.min(L - lx - 84, TRAJET) * (e.anime ? e.q : .6), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
+      const f = e.anime ? e.sens : -1, mx = x + f * 13;
       g.fillStyle = ORANGE; for (let k = lx + 13; k < mx - 5; k += 6) g.fillRect(k, 58, 3, 1);
       bonhomme('adr', ax, { f: 1, penche: 2, tete: [0, 0], main: [lx - 3, 65], main2: [lx - 5, 68], clin: false });
       objet(() => { ligne(lx + 1, 66, lx - 9, 109, 2, BOIS); ligne(lx + 1, 66, lx + 11, 109, 2, BOIS); ligne(lx + 1, 66, lx + 2, 107, 2, BOIS2); });
@@ -337,7 +345,7 @@
   const scenes = [...document.querySelectorAll('canvas.scene-pixels')].filter(k => SCENES[k.dataset.scene]).map(k => {
     k.width = L; k.height = H;
     const n = +(k.dataset.n || 0);
-    return { k, L: 200, sens: 1, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, q: 0, v: 0, n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
+    return { k, fonce: !k.closest('.clair'), L: 200, sens: 1, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, q: 0, v: 0, n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
   });
   if (!scenes.length) return;
 
@@ -348,14 +356,16 @@
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
   const peindre = s => {
-    g = s.x; L = s.L; g.clearRect(0, 0, L, H);
+    g = s.x; L = s.L; g.clearRect(0, 0, L, H); m.clearRect(0, 0, L, H); fils = s.fonce ? CLAIR : GRIS2;
     const fixe = !anime();
     if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.v; }
-    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, x: s.pos ?? -60, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > (s.nom === 'geometres' ? .0005 : .006), actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, x: s.pos ?? -60, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && s.bouge, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    if (s.fonce) lisere();
   };
-  /* Le géomètre et la draisine avancent avec le défilement, mais à vitesse plafonnée, même si on défile vite.
+  /* La draisine rejoint sa gare et le géomètre marche, à vitesse plafonnée, même si on défile vite.
+     Le géomètre n'avance que pendant le défilement et s'arrête avec lui : aucun rattrapage.
      Vitesses en pixels par image, à quinze images par seconde. */
-  const suivre = s => {
+  const suivre = (s, dy) => {
     if (s.nom === 'draisine') {
       const arret = gare(s.L, s.n) - 74, depart = Math.max(-60, arret - TRAJET);
       const but = s.p < .72 || s.n >= 4 ? mix(depart, arret, doux(borne((s.p - .05) / .5))) : mix(arret, Math.min(arret + TRAJET, s.L + 60), borne((s.p - .72) / .24));
@@ -364,9 +374,8 @@
       return;
     }
     if (s.nom !== 'geometres') return;
-    s.p = borne(s.p, .1, .95); s.q = Math.max(s.q, .1);
-    const max = 3 * .85 / Math.max(Math.min(s.L - 129, TRAJET), 60), d = s.p - s.q;
-    s.q += Math.abs(d) <= max ? d : Math.sign(d) * max;
+    const pas = borne(dy * .4, -3, 3) / Math.max(Math.min(s.L - 129, TRAJET), 60), q = borne(s.q + pas);
+    s.bouge = q !== s.q; s.q = q;
   };
   let avant = 0, dernierY = scrollY, tourne = false;
   const boucle = m => {
@@ -377,7 +386,7 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
-      s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s); suivre(s);
+      s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s); suivre(s, dy);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
