@@ -1,6 +1,6 @@
 /* Site Social. Petites interactions, sans dépendance. Sans ce fichier, tout le contenu reste lisible.
    1. Menu : un point orange saute d'un lien à l'autre et devient le point du « i » ou du « j », sinon il se pose sous le mot.
-   2. Accueil et Accompagnement : des volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
+   2. Accueil et Accompagnement : des volets numérotés, un seul ouvert ; le deuxième s'avance à l'affichage, puis chacun au survol.
    3. Fiche de contact : contrôle des champs, puis envoi vers data-endpoint.
    Les bonshommes en pixels sont dans bonshommes.js. */
 (() => {
@@ -74,30 +74,36 @@
     const volets = [...bloc.children];
     const scene = bloc.closest('section').querySelector('canvas.scene-pixels');   // les bonshommes réagissent au volet ouvert
     const calme = () => document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let visible = false, rappels = 0, courant = 0, minuteur;
-    /* L'invitation : trois fois au plus à l'arrivée, deux fois après chaque changement d'étape, jamais sur la dernière */
-    const inviter = delai => {
-      clearTimeout(minuteur);
-      minuteur = setTimeout(() => {
-        if (!visible || calme() || rappels >= 3 || courant === volets.length - 1) return;
-        rappels++;
-        bloc.classList.add('invite');
-        setTimeout(() => bloc.classList.remove('invite'), 700);
-        inviter(4500);
-      }, delai);
+    let courant = 0, minuteur, retour;
+    /* Un volet fermé s'avance puis se retire : le deuxième une fois à l'affichage, puis chacun au survol */
+    const retirer = () => { clearTimeout(minuteur); clearTimeout(retour); bloc.classList.remove('invite'); volets.forEach(v => v.classList.remove('avance')); };
+    const avancer = n => {
+      retirer();
+      if (calme() || n === courant) return;
+      bloc.classList.add('invite'); volets[n].classList.add('avance');
+      retour = setTimeout(retirer, 700);
     };
+    /* La flèche : sur le volet survolé, sinon sur celui qui suit le volet ouvert */
+    const flecher = n => volets.forEach((v, i) => v.classList.toggle('fleche', i === (n === undefined || n === courant ? courant + 1 : n)));
     const ouvrir = (n, choisi) => {
-      courant = n;
+      courant = n; flecher();
       volets.forEach((v, i) => { v.classList.toggle('ouvert', i === n); v.querySelector('.ouvrir').setAttribute('aria-expanded', String(i === n)); });
       if (!choisi) return;
-      rappels = 1; bloc.classList.remove('invite'); inviter(6000);
+      retirer();
       if (scene) scene.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
       /* Sur téléphone, le volet du dessus se referme : on ramène le nouveau en haut de l'écran s'il en est sorti */
       setTimeout(() => { const y = volets[n].getBoundingClientRect().top; if (y < 0) scrollBy({ top: y - 12, behavior: calme() ? 'auto' : 'smooth' }); }, 600);
     };
-    volets.forEach((v, i) => sur(v.querySelector('.ouvrir'), 'click', () => ouvrir(i, true)));
+    volets.forEach((v, i) => {
+      sur(v.querySelector('.ouvrir'), 'click', () => ouvrir(i, true));
+      sur(v, 'pointerenter', e => { if (e.pointerType === 'mouse') { flecher(i); avancer(i); } });
+    });
+    sur(bloc, 'pointerleave', () => flecher());
     ouvrir(0);
-    new IntersectionObserver(l => { visible = l[l.length - 1].isIntersecting; if (visible) inviter(1800); else clearTimeout(minuteur); }, { threshold: .35 }).observe(bloc);
+    new IntersectionObserver((l, veille) => {
+      if (!l[l.length - 1].isIntersecting) return;
+      veille.disconnect(); minuteur = setTimeout(() => { if (courant === 0) avancer(1); }, 700);
+    }, { threshold: .35 }).observe(bloc);
   });
 
   /* 3. La fiche de contact */

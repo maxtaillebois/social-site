@@ -220,7 +220,8 @@ p, li, dd { text-wrap: pretty; }
 .tache { padding: 34px clamp(22px, 3.4vw, 52px) 40px; }
 .tache .constat { font-size: clamp(20px, 2.3vw, 33px); line-height: 1.35; max-width: 24em; margin-top: 18px; }
 /* Flèche sur le numéro qui suit le volet ouvert */
-.js .volets > .ouvert + li .ouvrir::after { content: ""; position: absolute; width: 11px; height: 11px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; }
+.js .volets > .fleche .ouvrir::after { content: ""; position: absolute; width: 11px; height: 11px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; animation: apparait .3s ease-out; }
+@keyframes apparait { from { opacity: 0; } }
 @media (min-width: 900px) {
   .js .volets { display: flex; container-type: inline-size; }
   .js .volets > li { flex: none; display: flex; width: var(--bande); overflow: hidden; transition: width .75s var(--douce); }
@@ -236,10 +237,10 @@ p, li, dd { text-wrap: pretty; }
   .js .six .ouvrir b { font-size: clamp(36px, 3.6vw, 52px); }
   .js .six .ouvrir span { font-size: 21px; }
   .js .six .ouvrir { padding-bottom: 66px; }
-  .js .volets > .ouvert + li .ouvrir::after { bottom: 30px; left: 50%; margin-left: -9px; transform: rotate(45deg); }
+  .js .volets > .fleche .ouvrir::after { bottom: 30px; left: 50%; margin-left: -9px; transform: rotate(45deg); }
   /* L'invitation : le numéro suivant s'avance sur le volet ouvert, puis se retire */
   .js .volets.invite > .ouvert { width: calc(100% - (var(--nb) - 1) * var(--bande) - 46px); }
-  .js .volets.invite > .ouvert + li { width: calc(var(--bande) + 46px); }
+  .js .volets.invite > .avance { width: calc(var(--bande) + 46px); }
 }
 @media (max-width: 899px) {
   .js .volets > li { display: grid; grid-template-rows: 64px 0fr; transition: grid-template-rows .55s var(--douce); }
@@ -247,8 +248,8 @@ p, li, dd { text-wrap: pretty; }
   .js .volet { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s .55s; }
   .js .ouvert .volet { visibility: visible; transition: none; }
   .js .ouvrir { height: 100%; }
-  .js .volets > .ouvert + li .ouvrir::after { right: 28px; top: 50%; margin-top: -9px; transform: rotate(135deg); }
-  .js .volets.invite > .ouvert + li { grid-template-rows: 82px 0fr; }
+  .js .volets > .fleche .ouvrir::after { right: 28px; top: 50%; margin-top: -9px; transform: rotate(135deg); }
+  .js .volets.invite > .avance { grid-template-rows: 82px 0fr; }
   .etape, .tache { padding-top: 6px; }
   .etape .titre, .tache .titre { display: none; }
 }
