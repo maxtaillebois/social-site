@@ -27,9 +27,9 @@
   const PEAU = { S: '#efb594', L: '#fbcfb2', s: '#d18e6e', p: '#ee9f86', W: '#ffffff', m: '#a34a42' };
   const TEINTES = {
     max: { ...PEAU, H: '#b07f4e', h: '#d6a870', d: '#85592f', n: '#96622f', E: '#3f6d8f', b: '#bb5420', B: '#8d3a12', r: '#dc7634',
-           haut: '#31499a', haut2: '#22336f', haut3: '#4a66bf', bas: '#5b6b80', bas2: '#434f61', pied: '#5d3b22' },
+           haut: '#cdd1d4', haut2: '#a3a9ae', haut3: '#e4e7e8', bas: '#33436b', bas2: '#232f4e', signe: '#2456b8' },
     adr: { ...PEAU, S: '#e9ab87', L: '#f6c6a6', H: '#6b4327', h: '#8f6038', d: '#472a17', n: '#3d2415', E: '#3a6485', b: '#5a3b28', B: '#3b2417', r: '#6b4327',
-           haut: '#2b3856', haut2: '#1c2640', haut3: '#465680', chemise: '#a9c8f2', bas: '#c7ac7f', bas2: '#a3895f', pied: '#7a4a26' }
+           haut: '#3f8a55', haut2: '#2b643c', haut3: '#5ba571', chemise: '#a9d0f5', bas: '#33436b', bas2: '#232f4e', signe: '#2f9e55' }
   };
 
   /* ---------- outils de dessin ---------- */
@@ -90,7 +90,10 @@
       const [cx, cy, bx, by] = coude(hx, hy, px, py, q.assis ? 13 : 11.4, -f);
       ligne(hx, hy, cx, cy, 6, T.bas2); ligne(cx, cy, bx, by, 5, T.bas2);
       if (!loin) { ligne(hx, hy, cx, cy, 4, T.bas); ligne(cx, cy, bx, by, 3, T.bas); }
-      pt(f > 0 ? bx - 2 : bx - 5, by - 1, 8, 3, T.pied); pt(f > 0 ? bx - 2 : bx - 5, by + 1, 8, 1, NOIR);
+      const sx = R(f > 0 ? bx - 2 : bx - 5), sy = R(by) - 1, s = d => sx + (f > 0 ? d : 7 - d);
+      pt(sx, sy, 8, 3, BLANC); pt(sx, sy + 2, 8, 1, '#c9d1d4');          // baskets blanches, semelle grise
+      if (qui === 'max') { pt(s(2), sy, 1, 1, T.signe); pt(s(3), sy + 1, 1, 1, T.signe); pt(s(4), sy, 1, 1, T.signe); }   // un V
+      else { pt(s(2), sy + 1, 1, 1, T.signe); pt(s(3), sy + 1, 1, 1, T.signe); pt(s(4), sy, 1, 1, T.signe); }
     };
     objet(() => {
       bras(ex + 5 * f, ey + 2, q.main2 || [ex + 8 * f, hy + 3], true);
@@ -103,7 +106,10 @@
       }
       const av = (d, y, l, h, t) => pt(f > 0 ? ex + d : ex - d - l, ey + y, l, h, t);   // vers l'avant du buste
       if (qui === 'max') { av(-2, -1, 7, 2, T.haut3); if (labo) { av(0, 0, 5, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy, 13, 1, T.haut2); } }
-      else { av(-1, -1, 7, 12, T.chemise); av(2, 1, 1, 11, '#7fa3d6'); av(-2, 0, 2, 9, M[1]); av(6, 0, 1, 9, M[1]); av(1, 11, 3, 8, labo ? M[1] : T.haut2); }
+      else {                                         // pull vert, col et bas de la chemise qui dépassent
+        if (labo) { av(-1, 0, 7, 9, T.haut); av(2, 9, 1, 11, M[1]); } else { pt(x - 6, hy - 1, 13, 1, T.haut2); pt(x - 6, hy, 13, 1, T.chemise); }
+        av(-2, 0, 9, 3, T.haut2); av(-1, -1, 7, 3, T.chemise); av(-1, 2, 7, 1, T.chemise); av(0, 3, 5, 1, T.chemise); av(1, 4, 3, 1, T.chemise); av(2, 5, 1, 1, T.haut2); av(2, 2, 1, 3, '#7fa9d6');
+      }
       if (labo) { pt(x - 7, hy + 1, 14, 9, M[0]); pt(f > 0 ? x - 7 : x + 4, hy + 1, 3, 9, M[1]); pt(x + (f > 0 ? 2 : -3), hy + 1, 1, 9, M[1]); av(-4, 7, 3, 1, ORANGE); }
       if (q.tenue === 'tablier') { av(-3, 5, 10, 14, BOIS); av(-3, 5, 10, 1, BOIS3); pt(x - 5, hy, 11, 11, BOIS); pt(x - 5, hy + 10, 11, 1, BOIS2); av(0, 1, 1, 4, BOIS2); av(5, 1, 1, 4, BOIS2); av(0, 13, 5, 3, BOIS2); }
       /* tête */
