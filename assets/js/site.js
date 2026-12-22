@@ -1,5 +1,5 @@
 /* Site Social. Petites interactions, sans dépendance. Sans ce fichier, tout le contenu reste lisible.
-   1. Menu : un point orange glisse d'un lien à l'autre.
+   1. Menu : un point orange saute d'un lien à l'autre et devient le point du « i » ou du « j », sinon il se pose sous le mot.
    2. Accueil et Accompagnement : des volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
    3. Fiche de contact : contrôle des champs, puis envoi vers data-endpoint.
    Les bonshommes en pixels sont dans bonshommes.js. */
@@ -17,17 +17,56 @@
     point.className = 'menu-point';
     menu.appendChild(point);
     const courant = menu.querySelector('[aria-current="page"]');
-    const viser = lien => {
+    const immobile = () => document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* La lettre qui prête son point : le dernier « i » du mot, sinon son « j » */
+    const lettres = new Map();
+    tous('a', menu).forEach(a => {
+      const mot = a.textContent, n = mot.lastIndexOf('i') + 1 || mot.lastIndexOf('j') + 1;
+      if (!n) return;
+      const l = document.createElement('span');
+      l.className = 'lettre';
+      l.textContent = mot[n - 1];
+      a.setAttribute('aria-label', mot);
+      a.replaceChildren(mot.slice(0, n - 1), l, mot.slice(n));
+      lettres.set(a, l);
+    });
+    const crayon = document.createElement('canvas').getContext('2d');
+    const place = lien => {
+      const m = menu.getBoundingClientRect(), r = lien.getBoundingClientRect(), l = lettres.get(lien);
+      if (!l) return [r.left + r.width / 2 - m.left - 4, r.bottom - m.top - 2];
+      const c = getComputedStyle(l), b = l.getBoundingClientRect();
+      crayon.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+      const x = crayon.measureText('x'), h = x.fontBoundingBoxAscent + x.fontBoundingBoxDescent;
+      const haut = (b.height - h) / 2 + x.fontBoundingBoxAscent - x.actualBoundingBoxAscent; /* haut du fût, sans le point */
+      l.style.setProperty('--coupe', `${haut - 1}px`);
+      const axe = l.textContent === 'j' ? .56 : .5;
+      return [b.left + b.width * axe - m.left - 4, b.top + haut - m.top - 9.5];
+    };
+    let vise = null;
+    const viser = (lien, saut = true) => {
+      if (saut && lien === vise) return;
+      lettres.forEach((l, a) => l.classList.toggle('sans-point', a === lien));
+      const visible = vise !== null;
+      vise = lien;
       if (!lien) { point.style.opacity = 0; return; }
-      point.style.transform = `translate(${lien.offsetLeft + lien.offsetWidth / 2 - 4}px, ${lien.offsetTop + lien.offsetHeight + 2 - (menu.offsetHeight - 8)}px)`;
+      const m = menu.getBoundingClientRect(), d = point.getBoundingClientRect(), [x, y] = place(lien);
+      point.getAnimations().forEach(a => a.effect.getKeyframes && a.id === 'saut' && a.cancel());
+      point.style.transform = `translate(${x}px, ${y}px)`;
       point.style.opacity = 1;
+      if (saut && visible && !immobile()) {
+        point.animate([
+          { transform: `translate(${d.left - m.left}px, ${d.top - m.top}px)`, translate: '0 0' },
+          { translate: '0 -9px', offset: .5 },
+          { transform: `translate(${x}px, ${y}px)`, translate: '0 0' }
+        ], { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', id: 'saut' });
+      }
     };
     tous('a', menu).forEach(a => { sur(a, 'mouseenter', () => viser(a)); sur(a, 'focus', () => viser(a)); });
     sur(menu, 'mouseleave', () => viser(courant));
     sur(menu, 'focusout', () => viser(courant));
-    sur(window, 'resize', () => viser(courant));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => viser(courant));
-    viser(courant);
+    sur(window, 'resize', () => viser(courant, false));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => viser(courant, false));
+    viser(courant, false);
   }
 
   /* 2. Les volets numérotés */
