@@ -18,8 +18,8 @@
       '..sBbbSSSSSsssSSSb..', '...BbbbrrrrrrrrrrB..', '...BbbrrrrrrrrrrrB..', '...BBbbrrWWWWWrrbB..', '...BBbbbrrmmmrrbb...',
       '....BBbbbrrrrrbbb...', '....BBbbbbrrrbbb....', '.....BBbbbbbbbb.....', '.......BBBbbb.......'],
     adr: [
-      '..........hhhhh.....', '.......hhhhHHhhhh...', '.....hhHHHhhHHHHhh..', '....hHHHHHHHhHHHHhh.', '...hHHHHHHHHHHHHHHh.',
-      '..hHHHHHHHHHHHHHHH..', '..dHHHHHdddHHHHdd...', '..dHHHddSLLLLLLLS...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..',
+      '....................', '.......hhhhhh.......', '.....hhHHhhHHhh.....', '....hHHHhhHHHHHh....', '...hHHHHHHHHHHHHh...',
+      '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..',
       '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsBSSSSSSSLLLSSS..', '..sSBSSpSSSSLLLSSS..',
       '...sBbSSSSSsssSSSb..', '....BbbSBbbbbbbBSb..', '....BbbbbSSSSSSbbb..', '....BbbbSSmmmmSbb...', '.....BbbbSSSSSSbb...',
       '.....BbbbbbBBbbb....', '......BBbbbbbbb.....', '........BBbbb.......', '....................']
