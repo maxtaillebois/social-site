@@ -75,9 +75,8 @@ p, li, dd { text-wrap: pretty; }
 .chapo { text-wrap: balance; }
 
 /* L'appel en bas de page : une seule ligne sur grand écran */
-.appel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(28px, 4vw, 64px); padding-bottom: 12px; }
+.appel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(28px, 4vw, 64px); padding-bottom: clamp(16px, 2vw, 30px); }
 .appel p { flex: 1 1 340px; max-width: 60ch; }
-.large + .appel { padding-top: 0; }
 
 .fondu { background: linear-gradient(90deg, #d3e1e1, #f4d9a6); padding-block: clamp(24px, 2.4vw, 36px); }
 .fondu .appel { padding-bottom: 0; }
@@ -255,7 +254,8 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* ---------- Équipe ---------- */
-.associes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(28px, 4vw, 64px); padding-top: 34px; }
+.associes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px clamp(28px, 4vw, 64px); }
+.associes .perche { justify-content: flex-start; margin-bottom: 24px; }
 .associes h2 { font-size: clamp(26px, 2.5vw, 37px); }
 .associes .role { margin: 6px 0 18px; font-weight: 600; color: var(--accent); }
 

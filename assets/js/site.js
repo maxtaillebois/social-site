@@ -40,7 +40,7 @@
       const haut = (b.height - h) / 2 + x.fontBoundingBoxAscent - x.actualBoundingBoxAscent; /* haut du fût, sans le point */
       l.style.setProperty('--coupe', `${haut - 1}px`);
       const axe = l.textContent === 'j' ? .56 : .5;
-      return [b.left + b.width * axe - m.left - 4, b.top + haut - m.top - 9.5];
+      return [b.left + b.width * axe - m.left - 4, b.top + haut - m.top - 11.5];
     };
     let vise = null;
     const viser = (lien, saut = true) => {

@@ -76,7 +76,7 @@
 
   /* ---------- un bonhomme ----------
      q : f sens du regard (1 droite, -1 gauche), hanche (hauteur au-dessus du sol), pieds [[dx,dy],[dx,dy]], main / main2 (absolues),
-         tenue ('labo', 'tablier'), penche (décalage du buste), tete [dx,dy], clin, chapeau */
+         tenue ('labo', 'tablier'), penche (décalage du buste), regard (sens de la tête, sinon f), tete [dx,dy], clin, chapeau */
   const bonhomme = (qui, x, q = {}) => {
     const T = TEINTES[qui], f = q.f || 1, sol = q.sol ?? SOL, hy = sol - (q.hanche ?? 24), pen = q.penche || 0;
     const ex = x + pen, ey = hy - 18, labo = q.tenue === 'labo';
@@ -118,12 +118,12 @@
       if (labo) { pt(x - 7, hy + 1, 14, 9, M[0]); pt(f > 0 ? x - 7 : x + 4, hy + 1, 3, 9, M[1]); pt(x + (f > 0 ? 2 : -3), hy + 1, 1, 9, M[1]); av(-4, 7, 3, 1, ORANGE); }
       if (q.tenue === 'tablier') { av(-3, 5, 10, 14, BOIS); av(-3, 5, 10, 1, BOIS3); pt(x - 5, hy, 11, 11, BOIS); pt(x - 5, hy + 10, 11, 1, BOIS2); av(0, 1, 1, 4, BOIS2); av(5, 1, 1, 4, BOIS2); av(0, 13, 5, 3, BOIS2); }
       /* tête */
-      const [tx, ty] = q.tete || [0, 0], hx = R(ex + tx + (f > 0 ? -9 : -11)), hyy = R(ey - 21 + ty), map = TETES[qui];
+      const ft = q.regard || f, [tx, ty] = q.tete || [0, 0], hx = R(ex + tx + (ft > 0 ? -9 : -11)), hyy = R(ey - 21 + ty), map = TETES[qui];
       pt(ex - 3 + tx, ey - 3, 7, 4, T.s);
       map.forEach((rang, j) => [...rang].forEach((k, i) => {
         if (k === '.') return;
         if (q.clin && (k === 'E' || k === 'W') && (j === 11 || j === 12)) k = j === 12 ? 's' : 'S';
-        pt(hx + (f > 0 ? i : 20 - i), hyy + j, 1, 1, T[k]);
+        pt(hx + (ft > 0 ? i : 20 - i), hyy + j, 1, 1, T[k]);
       }));
       if (q.chapeau) q.chapeau(hx, hyy, f);
     });
@@ -132,6 +132,7 @@
     return tenu;
   };
   const clin = (t, d) => (t + d) % 4.3 < .16;
+  const phase = (t, a, b) => doux(borne((t - a) / (b - a)));   // passe de 0 à 1 entre les instants a et b
   const marche = ph => { const a = Math.sin(ph), b = Math.cos(ph); return [[a * 8, -Math.max(0, b) * 4], [-a * 8, -Math.max(0, -b) * 4]]; };
 
   /* ---------- accessoires ---------- */
@@ -252,30 +253,89 @@
       objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 21; pt(x0 + i * pas, y, 8, 14, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 2, NOIR, 2); } }, null);
       if (va > .15 && e.actif) objet(() => { pt(lx + 1, ly - 6, 4, 6, '#d5dadb'); });
     },
-    /* Équipe, sur toute la largeur : Maxime télégraphie, le message court sur le fil, Adrien atterrit, Cédric lit le télégramme (grand écran). */
-    equipe(e) {
-      const tape = e.anime && Math.sin(e.t * 9) > .3 && Math.sin(e.t * 1.7) > -.3 ? 1 : 0, k0 = -52;
-      const trois = L >= 700, p1 = 96, p2 = Math.max(168, R(L * (trois ? .345 : .5)) - 30), ax = Math.min(p2 + 100, L - 72);
-      for (const p of [p1, p2]) objet(() => { pt(p - 2, 22, 4, 88, BOIS2); pt(p - 14, 28, 28, 3, BOIS); for (const x of [-12, -2, 9]) pt(p + x, 24, 3, 4, GRIS); });
-      objet(() => ligne(74, 79, p1 - 11, 26, 1, fils), null);
-      const fil = u => 24 + Math.sin(u * Math.PI) * 9;
-      g.fillStyle = fils; for (let x = p1 + 10; x < p2 - 10; x++) g.fillRect(x, R(fil((x - p1 - 10) / (p2 - p1 - 20))), 1, 1);
-      if (e.anime) { g.fillStyle = ORANGE; for (const d of [0, .12, .4]) { const u = (e.t * .35 + d) % 1; g.fillRect(R(p1 + 10 + u * (p2 - p1 - 20)) - 1, R(fil(u)) - 1, 3, 3); } }
-      objet(() => { pt(63 + k0, 70, 3, 28, BOIS2); pt(63 + k0, 95, 22, 4, BOIS); pt(65 + k0, 99, 3, 11, BOIS2); pt(81 + k0, 99, 3, 11, BOIS2); });
-      bonhomme('max', 76 + k0, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], main: [98 + k0, 77 + tape], main2: [90 + k0, 80], clin: clin(e.t, 0), penche: 1, tete: [0, tape * .6] });
-      objet(() => { pt(86 + k0, 84, 48, 4, BOIS3); pt(90 + k0, 88, 3, 22, BOIS2); pt(127 + k0, 88, 3, 22, BOIS2); });
-      objet(() => { pt(96 + k0, 81, 14, 3, BOIS2); pt(97 + k0, 78 + tape, 11, 2, ORANGE); pt(106 + k0, 80, 2, 2, GRIS); disque(122 + k0, 78, 4, CANARD2); pt(116 + k0, 82, 13, 2, BOIS2); });
-      /* Adrien, en parachute */
-      const u = doux(borne((e.p - .1) / .3)), y = mix(80, SOL, u), pose = u > .985, x = ax + (pose ? 0 : Math.sin(e.t * 1.5) * 3);
-      const vy = pose ? SOL - 9 : y - 64, vx = pose ? ax + 44 : x;
-      if (!pose) objet(() => { for (const d of [-26, -13, 0, 13, 26]) ligne(vx + d, vy + 1, x + d * .15, y - 40, 1, fils); }, null);
-      objet(() => { const r = pose ? 20 : 30, h = pose ? 9 : 14; for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) pt(vx + i, vy - h + j + (pose ? 9 : 0), 1, 1, Math.floor((i / w + 1) * 2.5) % 2 ? BLANC : ORANGE); } });
-      bonhomme('adr', x, { f: pose ? -1 : 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x - 14, 62 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x - 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
-      if (trois) {
-        const cx = R(L * .69) + 24, h = e.anime ? Math.sin(e.t * 1.3) * .6 : 0;
-        bonhomme('ced', cx, { f: -1, main: [cx - 12, 72 + h], main2: [cx - 17, 73 + h], pieds: [[-5, 0], [6, 0]], clin: clin(e.t, 1) });
-        objet(() => { pt(cx - 24, 60 + h, 14, 11, PAPIER); pt(cx - 22, 62 + h, 10, 1, ORANGE); pt(cx - 22, 65 + h, 9, 1, GRIS2); pt(cx - 22, 67 + h, 7, 1, GRIS2); });
+    /* Équipe, Maxime : il allume un iMac G3. L'écran l'éclaire, et la coque change de couleur à chaque tour. */
+    ordinateur(e) {
+      const D = 15, t = e.anime ? e.t % D : 7, tour = e.anime ? Math.floor(e.t / D) : 0;
+      const COQUES = [['#2aa5b8', '#7fd3dc', '#167585'], ['#f08a24', '#ffc07a', '#b85f0e'], ['#7dbb2e', '#bfe384', '#558518'], ['#8a62c4', '#c0a5e6', '#5f3f92'], ['#e0446a', '#f79bb0', '#a4264a']];
+      const [k1, k2, k3] = COQUES[tour % COQUES.length], ix = 50;
+      const presse = Math.max(phase(t, 1.6, 2.3) - phase(t, 2.7, 3.3), phase(t, 13.4, 14) - phase(t, 14.3, 14.9));
+      const eclat = t > 2.5 && t < 14.1 ? (t < 2.7 ? .35 : t < 3 ? .1 : borne((t - 3) / .8)) * (.93 + Math.sin(e.t * 5) * .04 + Math.sin(e.t * 13) * .03) : 0;
+      const tape = eclat > .5 && t > 5 && t < 12.6 && Math.sin(e.t * 1.6) > -.5 ? (Math.sin(e.t * 11) > 0 ? 1 : 0) : 0;
+      objet(() => { pt(9, 70, 3, 28, BOIS2); pt(9, 95, 22, 4, BOIS); pt(11, 99, 3, 11, BOIS2); pt(27, 99, 3, 11, BOIS2); });
+      objet(() => { pt(33, 84, 66, 4, BOIS3); pt(37, 88, 3, 22, BOIS2); pt(92, 88, 3, 22, BOIS2); });
+      objet(() => {                                  // la coque ronde et translucide, la poignée, le pied
+        for (let i = 0; i < 28; i++) { const v = i / 27, h = 17 - 9 * v * v - (i > 25 ? 2 : 0), cy = 65 + v * 3; pt(ix + 13 + i, cy - h, 1, 2 * h, k1); pt(ix + 13 + i, cy - h + 2, 1, 3, k2); pt(ix + 13 + i, cy + h - 5, 1, 5, k3); }
+        for (let i = 0; i < 4; i++) pt(ix + 22 + i * 4, 58 + i, 1, 13 - i * 2, k2);
+        pt(ix + 20, 49, 10, 2, k3); pt(ix + 12, 81, 18, 3, k3);
+      });
+      objet(() => {                                  // la façade blanche, vue de trois quarts
+        for (let i = 0; i < 14; i++) { const y = 49 - i * .25; pt(ix + i, y, 1, 84 - y, i < 13 ? BLANC : '#d9e0e2'); pt(ix + i, 76, 1, 8, i % 3 ? k2 : k1); }
+        for (let i = 0; i < 10; i++) pt(ix + 2 + i, 52 - i * .25, 1, 21 + i * .25, '#20343b');
+        if (eclat > .05) { g.globalAlpha = 1; for (let i = 0; i < 10; i++) pt(ix + 2 + i, 52 - i * .25, 1, 21 + i * .25, eclat > .6 ? '#d8f3ff' : '#7fb4c6'); }
+        if (eclat > .6) { pt(ix + 4, 58, 1, 3, CANARD); pt(ix + 9, 57, 1, 3, CANARD); pt(ix + 4, 65, 6, 1, CANARD); pt(ix + 3, 64, 1, 1, CANARD); pt(ix + 10, 64, 1, 1, CANARD); }
+        pt(ix + 2, 79, 2, 2, eclat > .05 ? ORANGE : GRIS2);
+      });
+      bonhomme('max', 24, { f: 1, hanche: 19, assis: true, pieds: [[11, 0], [15, 0]], penche: 1 + presse * 3, main: [mix(41, 50, presse), mix(81 - tape, 79, presse)], main2: [40, 82 - (tape ? 0 : 1)], clin: clin(e.t, 0) || (t > 2.5 && t < 2.75), tete: [0, 0] });
+      objet(() => { pt(36, 82, 11, 2, k2); pt(37, 82, 9, 1, BLANC); });
+      if (eclat > 0) {                               // la lumière : sur lui d'abord, puis dans l'air
+        const l = g.createLinearGradient(ix, 0, 6, 0); l.addColorStop(0, `rgba(190,238,255,${.55 * eclat})`); l.addColorStop(.45, `rgba(150,222,255,${.34 * eclat})`); l.addColorStop(.8, 'rgba(150,222,255,0)');
+        g.globalCompositeOperation = 'source-atop'; g.fillStyle = l; g.fillRect(0, 40, ix, 62);
+        g.globalCompositeOperation = 'destination-over';
+        for (let x = 0; x < ix; x += 2) { const v = 1 - x / ix, h = 11 + v * 24; g.fillStyle = `rgba(190,238,255,${(.34 * eclat * (1 - v * .92)).toFixed(3)})`; g.fillRect(x, R(63 - h), 2, R(Math.min(63 + h, 84) - R(63 - h))); }
+        g.globalCompositeOperation = 'source-over';
       }
+    },
+    /* Équipe, Adrien : le téléphone à cadran sonne sur sa desserte, il va décrocher, il parle, il raccroche. */
+    telephone(e) {
+      const D = 19, t = e.anime ? e.t % D : 9, tx = Math.min(L - 26, 158), a = 22, b = tx - 23;
+      const va = borne((t - 3.4) / 2.6), vient = borne((t - 14) / 2.6), x = R(mix(a, b, va) - (b - a) * vient);
+      const marcheur = (va > 0 && va < 1) || (vient > 0 && vient < 1), f = t < 2.9 || t > 13.7 ? -1 : 1;
+      const sonne = e.anime && t > 1.8 && t < 6.6 && (t - 1.8) % 1.5 < 1, pris = t > 6.6 && t < 13;
+      const tend = phase(t, 6, 6.5) - phase(t, 6.7, 7.4) + phase(t, 12.3, 12.9) - phase(t, 13.1, 13.5), oreille = phase(t, 6.7, 7.4) - phase(t, 12.3, 12.9);
+      const s = sonne ? (Math.floor(e.t * 15) % 2 ? 1 : -1) : 0;
+      objet(() => { pt(tx - 15, 78, 32, 3, BOIS3); pt(tx - 12, 81, 2, 26, BOIS2); pt(tx + 12, 81, 2, 26, BOIS2); pt(tx - 12, 96, 26, 2, BOIS); disque(tx - 11, 108, 1, GRIS2); disque(tx + 13, 108, 1, GRIS2); });
+      objet(() => { pt(tx - 3, 91, 13, 5, PAPIER); pt(tx - 3, 93, 13, 1, GRIS); });
+      const combine = (x, y) => { pt(x - 11, y, 23, 3, ORANGE); pt(x - 11, y, 23, 1, '#f7c873'); pt(x - 12, y + 1, 6, 5, OR2); pt(x + 7, y + 1, 6, 5, OR2); };
+      objet(() => {
+        for (let j = 0; j < 12; j++) { const w = 6 + j * .55; pt(tx + s * .5 - w, 66 + j, 2 * w + 1, 1, j > 9 ? OR2 : ORANGE); }
+        pt(tx - 6, 64, 3, 3, OR2); pt(tx + 4, 64, 3, 3, OR2);
+        disque(tx, 72, 5, PAPIER); disque(tx, 72, 1, OR2); for (let k = 0; k < 8; k++) { const r = k * .72 + .6; pt(tx + Math.cos(r) * 3.6, 72 + Math.sin(r) * 3.6, 1, 1, NOIR); }
+      });
+      if (!pris) objet(() => combine(tx + s, 60 - (s ? 1 : 0)));
+      if (sonne) { g.fillStyle = ORANGE; for (const d of [-1, 1]) for (const [r, h] of [[17, 3], [21, 5]]) for (let k = -h; k <= h; k++) g.fillRect(R(tx + d * (r - k * k * .12)), 60 + k, 1, 1); }
+      const parle = oreille > .95 && Math.sin(e.t * 2.1) > -.2 ? Math.abs(Math.sin(e.t * 6)) : 0;
+      const m0 = [x - 7 * f, SOL - 21], me = [x - 4, 65], mt = [tx - 4, 62];
+      const main = tend > .02 && oreille < .02 ? [mix(m0[0], mt[0], tend), mix(m0[1], mt[1], tend)] : oreille > 0 ? [mix(mt[0], me[0], oreille), mix(mt[1], me[1], oreille)] : m0;
+      const ph = x * .2 * f;
+      const [ux, uy] = bonhomme('adr', x, { f, pieds: marcheur ? marche(ph) : [[-5, 0], [5, 0]], main: marcheur ? [x - 4 * f + Math.sin(ph) * 7, SOL - 23] : main, main2: marcheur ? [x + 5 * f - Math.sin(ph) * 7, SOL - 23] : oreille > .95 ? [x + 13, SOL - 34 - parle * 5] : undefined,
+        penche: tend * 2, tete: [0, sonne && t < 2.9 ? -1 : parle * .8], clin: clin(e.t, 2) });
+      if (pris) {
+        const hx = ux + oreille, hy = uy - 2;
+        objet(() => { for (let k = 0; k <= 24; k++) { const v = k / 24; pt(mix(hx + 3, tx - 9, v), mix(hy + 8, 76, v) + Math.sin(v * Math.PI) * 9 + (k % 2), 1, 1, OR2); } }, null);
+        if (oreille < .6) objet(() => combine(hx, hy)); else objet(() => { for (let k = 0; k < 17; k++) pt(hx - 3 + k * .45, hy - 8 + k, 3, 1, ORANGE); pt(hx - 3, hy - 9, 5, 5, OR2); pt(hx + 4, hy + 6, 5, 4, OR2); });
+        objet(() => { pt(hx - 2, hy, 4, 4, '#e9ab87'); pt(hx - 2, hy + 3, 4, 1, '#d18e6e'); });
+      }
+    },
+    /* Équipe, Cédric O : caché derrière un grand journal, il le baisse, regarde autour de lui, le remonte. */
+    journal(e) {
+      const D = 13, t = e.anime ? (e.t + 1) % D : 6.5, x = 42, bas = phase(t, 5, 5.9) - phase(t, 9.6, 10.4);
+      const regard = t < 6.9 ? -1 : t < 8.3 ? 1 : -1, souffle = e.anime ? Math.sin(e.t * 1.4) * .6 * (1 - bas) : 0;
+      const haut = R(mix(45, 78, bas) + souffle), h = R(mix(47, 21, bas)), CUIR = '#9a5230', CUIR2 = '#6f371d', CUIR3 = '#bd7148';
+      objet(() => { pt(x - 25, 56, 51, 46, CUIR); pt(x - 22, 54, 45, 3, CUIR); pt(x - 22, 55, 45, 1, CUIR3); for (const d of [-13, 0, 13]) for (const y of [63, 73]) pt(x + d, y, 2, 2, CUIR2); pt(x - 28, 106, 4, 4, BOIS2); pt(x + 25, 106, 4, 4, BOIS2); pt(x - 26, 94, 53, 12, CUIR2); });
+      const my = haut + R(h * .55);
+      bonhomme('ced', x, { f: -1, regard, hanche: 19, assis: true, pieds: [[7, 0], [13, 0]], main: [x + 24, my], main2: [x - 25, my], clin: clin(e.t, 1) || (t > 8.2 && t < 8.35), tete: [0, bas > .9 ? -1 : 0] });
+      objet(() => { for (const d of [-33, 24]) { pt(x + d, 80, 10, 26, CUIR); pt(x + d + 1, 78, 8, 3, CUIR3); pt(x + d, 103, 10, 3, CUIR2); } });
+      objet(() => {
+        const page = (y, l, d, w, teinte) => { if (y + l <= h - 1) pt(x + d, haut + y, w, l, teinte); };
+        for (let j = 0; j < h; j++) { const p = j === 0 ? 1 : 0; pt(x - 28 + p, haut + j, 57 - 2 * p, 1, PAPIER); }
+        pt(x, haut, 1, h, '#c9c2ad'); pt(x - 1, haut, 1, h, '#e2dcc9');
+        [...'SOCIAL'].forEach((k, i) => lettre(k, x + 3 + i * 4, haut + 3, NOIR));
+        page(9, 1, 3, 24, NOIR); page(11, 9, 3, 13, GRIS2); page(13, 4, 6, 6, CLAIR);
+        for (let k = 0; k < 5; k++) page(11 + k * 2, 1, 18, 9, GRIS);
+        page(3, 2, -25, 22, NOIR); page(7, 1, -25, 16, NOIR);
+        for (let k = 0; k < 17; k++) { const y = 10 + k * 2; for (const d of [-25, -17, -9]) page(y, 1, d, k % 6 === 5 ? 4 : 6, GRIS); if (y > 21) for (const d of [3, 11, 19]) page(y, 1, d, k % 5 === 4 ? 4 : 6, GRIS); }
+      });
+      objet(() => { for (const [d, i] of [[-30, 0], [26, 1]]) { pt(x + d, my - 2, 5, 5, '#d99b74'); pt(x + d + (i ? 0 : 3), my, 2, 1, '#b87a56'); } });
     },
     /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
     geometres(e) {
@@ -288,7 +348,7 @@
       objet(() => { for (let k = 0; k < 10; k++) pt(mx - 2, 26 + k * 8 - h, 5, 8, k % 2 ? BLANC : ORANGE); pt(mx - 2, 106 - h, 5, 3, NOIR); });
       bonhomme('max', x, { f, main: [mx, 76 - h], main2: [mx, 66 - h], pieds: e.bouge ? marche(x * .2 * f) : [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
     },
-    /* Règles du jeu : la salle des coffres. */
+    /* Nos principes : la salle des coffres. */
     coffre(e) {
       const a = e.r * .012;
       parquet(4, 196);
@@ -371,7 +431,6 @@
   const tailler = () => scenes.forEach(s => {
     const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
     if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L) s.k.width = s.L; }
-    if (s.k.dataset.altLarge) { s.alt = s.alt || s.k.getAttribute('aria-label'); s.k.setAttribute('aria-label', s.L >= 700 ? s.k.dataset.altLarge : s.alt); }
     s.k.style.width = s.L * e + 'px'; s.k.style.height = H * e + 'px';
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
