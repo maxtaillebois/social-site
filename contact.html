@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=11b">
+<link rel="stylesheet" href="assets/css/site.css?v=11c">
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -22,17 +22,17 @@
 </header>
 <main id="contenu">
 <section class="large" style="padding-bottom:0"><div class="tete-page"><h1>Parlons-nous</h1><p class="chapo">Racontez-nous ce qui prend du temps à vos équipes. Écrivez votre nom : Maxime et Adrien le composent en lettres de plomb.</p></div></section>
-<section class="bloc clair suite"><div class="dedans duo">
-  <div class="pile">
-    <ul class="coordonnees"><li><a href="mailto:contact@social-ia.fr">contact@social-ia.fr</a></li><li><span class="ac">[téléphone]</span></li><li><span class="ac">[adresse postale]</span></li></ul></div>
-  <form class="fiche" novalidate data-adresse="contact@social-ia.fr" data-endpoint="">
-    <div class="champ"><label for="nom">Votre nom</label><input id="nom" name="nom" type="text" autocomplete="name" required aria-describedby="nom-erreur" data-plomb><span class="erreur" id="nom-erreur" aria-live="polite"></span></div>
-    <div class="champ"><label for="organisation">Votre organisation</label><input id="organisation" name="organisation" type="text" autocomplete="organization" required aria-describedby="organisation-erreur" data-plomb><span class="erreur" id="organisation-erreur" aria-live="polite"></span></div>
-    <div class="champ"><label for="email">Votre e-mail</label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-erreur"><span class="erreur" id="email-erreur" aria-live="polite"></span></div>
-    <div class="champ"><label for="telephone">Votre téléphone (facultatif)</label><input id="telephone" name="telephone" type="tel" autocomplete="tel"></div>
-    <fieldset class="champ toute"><legend>Vous êtes (facultatif)</legend><div class="choix"><label><input type="radio" name="type" value="Une collectivité ou une administration">Une collectivité ou une administration</label><label><input type="radio" name="type" value="Un bailleur ou un établissement public">Un bailleur ou un établissement public</label><label><input type="radio" name="type" value="Une association ou une fondation">Une association ou une fondation</label><label><input type="radio" name="type" value="Une fédération, un syndicat, une entreprise de l’ESS">Une fédération, un syndicat, une entreprise de l’ESS</label></div></fieldset>
-    <div class="champ toute champ-message"><label for="question">Votre message</label><div class="perche "><canvas class="scene-pixels" data-scene="imprimerie" data-mot="Parlons-nous" width="200" height="111" role="img" aria-label="Dans un atelier d’imprimerie, Maxime et Adrien composent en lettres de plomb le nom tapé dans la fiche."></canvas></div><textarea id="question" name="question" required aria-describedby="question-erreur"></textarea><span class="erreur" id="question-erreur" aria-live="polite"></span></div>
-    <div class="toute actions"><button type="submit" class="bouton">Envoyer</button><p class="retour-fiche" role="status"></p></div>
+<section class="bloc clair suite"><div class="dedans">
+  <form class="fiche" novalidate data-endpoint="">
+    <div class="fiche-champs">
+    <div class="champ"><label for="nom">Votre nom <i class="requis" aria-hidden="true">*</i></label><input id="nom" name="nom" type="text" autocomplete="name" required aria-describedby="nom-erreur" data-plomb><span class="erreur" id="nom-erreur" aria-live="polite"></span></div>
+    <div class="champ"><label for="organisation">Votre organisation <i class="requis" aria-hidden="true">*</i></label><input id="organisation" name="organisation" type="text" autocomplete="organization" required aria-describedby="organisation-erreur" data-plomb><span class="erreur" id="organisation-erreur" aria-live="polite"></span></div>
+    <div class="champ"><label for="email">Votre e-mail <i class="requis" aria-hidden="true">*</i></label><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-erreur"><span class="erreur" id="email-erreur" aria-live="polite"></span></div>
+    <div class="champ"><label for="telephone">Votre téléphone</label><input id="telephone" name="telephone" type="tel" autocomplete="tel"></div>
+    <fieldset class="champ toute"><legend>Vous êtes</legend><div class="choix"><label><input type="radio" name="type" value="Une collectivité ou une administration">Une collectivité ou une administration</label><label><input type="radio" name="type" value="Un bailleur ou un établissement public">Un bailleur ou un établissement public</label><label><input type="radio" name="type" value="Une association ou une fondation">Une association ou une fondation</label><label><input type="radio" name="type" value="Une fédération, un syndicat, une entreprise de l’ESS">Une fédération, un syndicat, une entreprise de l’ESS</label></div></fieldset>
+    </div>
+    <div class="champ toute champ-message"><label for="question">Votre message <i class="requis" aria-hidden="true">*</i></label><div class="perche "><canvas class="scene-pixels" data-scene="imprimerie" data-mot="Parlons-nous" width="200" height="111" role="img" aria-label="Dans un atelier d’imprimerie, Maxime et Adrien composent en lettres de plomb le nom tapé dans la fiche."></canvas></div><textarea id="question" name="question" required aria-describedby="question-erreur"></textarea><span class="erreur" id="question-erreur" aria-live="polite"></span></div>
+    <div class="actions envoi"><p class="petit legende"><i class="requis" aria-hidden="true">*</i> Champ obligatoire</p><button type="submit" class="bouton">Envoyer</button><p class="retour-fiche" role="status"></p></div>
   </form>
 </div></section>
 
@@ -45,9 +45,8 @@
     <a href="equipe.html">Équipe</a><a href="accessibilite.html">Accessibilité</a>
     <a href="regles-du-jeu.html">Nos règles du jeu</a><a href="mentions-legales.html">Mentions légales</a>
   </nav>
-  <p class="mot">contact@social-ia.fr</p>
 </div></footer>
-<script src="assets/js/site.js?v=11b"></script>
-<script src="assets/js/bonshommes.js?v=11b"></script>
+<script src="assets/js/site.js?v=11c"></script>
+<script src="assets/js/bonshommes.js?v=11c"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* Site Social. Petites interactions, sans dépendance. Sans ce fichier, tout le contenu reste lisible.
    1. Menu : un point orange glisse d'un lien à l'autre.
    2. Accompagnement : quatre volets numérotés, un seul ouvert ; le numéro suivant s'avance pour inviter à continuer.
-   3. Fiche de contact : contrôle des champs, puis ouverture de la messagerie (ou envoi vers data-endpoint).
+   3. Fiche de contact : contrôle des champs, puis envoi vers data-endpoint.
    Les bonshommes en pixels sont dans bonshommes.js. */
 (() => {
   const sur = (cible, type, fn, opt) => cible.addEventListener(type, fn, opt);
@@ -80,11 +80,6 @@
       });
       if (premier) { premier.focus(); return; }
       const d = new FormData(fiche);
-      const corps = [
-        'Nom : ' + (d.get('nom') || ''), 'Organisation : ' + (d.get('organisation') || ''),
-        'E-mail : ' + (d.get('email') || ''), 'Téléphone : ' + (d.get('telephone') || ''),
-        'Type d\'organisation : ' + (d.get('type') || ''), '', d.get('question') || ''
-      ].join('\n');
       const point = fiche.dataset.endpoint;
       if (point) {
         try {
@@ -93,12 +88,12 @@
           retour.textContent = 'Votre message est parti. Nous vous répondons vite.';
           fiche.reset();
         } catch (e) {
-          retour.textContent = 'L\'envoi n\'a pas abouti. Écrivez-nous directement à ' + fiche.dataset.adresse + '.';
+          retour.textContent = 'L\'envoi n\'a pas abouti. Votre texte est toujours là : réessayez dans un instant.';
         }
         return;
       }
-      location.href = 'mailto:' + fiche.dataset.adresse + '?subject=' + encodeURIComponent('Parlons-nous') + '&body=' + encodeURIComponent(corps);
-      retour.textContent = 'Votre messagerie s\'ouvre avec le message prêt à partir. Si rien ne se passe, écrivez-nous à ' + fiche.dataset.adresse + '.';
+      /* Tant que data-endpoint est vide, rien ne part : le visiteur doit le savoir */
+      retour.textContent = 'Ce formulaire n\'est pas encore en service : votre message n\'est pas parti.';
     });
   });
 })();
