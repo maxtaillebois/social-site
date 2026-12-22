@@ -35,12 +35,12 @@
     const volets = [...bloc.children];
     const rail = document.querySelector('[data-scene="draisine"]');
     const calme = () => document.documentElement.classList.contains('calme') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let visible = false, rappels = 0, minuteur;
-    /* L'invitation revient trois fois au plus, tant que le lecteur n'a rien touché */
+    let visible = false, rappels = 0, courant = 0, minuteur;
+    /* L'invitation : trois fois au plus à l'arrivée, deux fois après chaque changement d'étape, jamais sur la dernière */
     const inviter = delai => {
       clearTimeout(minuteur);
       minuteur = setTimeout(() => {
-        if (!visible || calme() || rappels >= 3) return;
+        if (!visible || calme() || rappels >= 3 || courant === volets.length - 1) return;
         rappels++;
         bloc.classList.add('invite');
         setTimeout(() => bloc.classList.remove('invite'), 700);
@@ -48,18 +48,15 @@
       }, delai);
     };
     const ouvrir = (n, choisi) => {
+      courant = n;
       volets.forEach((v, i) => { v.classList.toggle('ouvert', i === n); v.querySelector('.ouvrir').setAttribute('aria-expanded', String(i === n)); });
       if (!choisi) return;
-      rappels = 3; clearTimeout(minuteur); bloc.classList.remove('invite');
+      rappels = 1; bloc.classList.remove('invite'); inviter(6000);
       if (rail) rail.dispatchEvent(new CustomEvent('etape', { detail: n + 1 }));
       /* Sur téléphone, le volet du dessus se referme : on ramène le nouveau en haut de l'écran s'il en est sorti */
       setTimeout(() => { const y = volets[n].getBoundingClientRect().top; if (y < 0) scrollBy({ top: y - 12, behavior: calme() ? 'auto' : 'smooth' }); }, 600);
     };
-    volets.forEach((v, i) => {
-      sur(v.querySelector('.ouvrir'), 'click', () => ouvrir(i, true));
-      const suivant = v.querySelector('.suivant');
-      if (suivant) sur(suivant, 'click', () => { ouvrir(i + 1, true); volets[i + 1].querySelector('.ouvrir').focus({ preventScroll: true }); });
-    });
+    volets.forEach((v, i) => sur(v.querySelector('.ouvrir'), 'click', () => ouvrir(i, true)));
     ouvrir(0);
     new IntersectionObserver(l => { visible = l[l.length - 1].isIntersecting; if (visible) inviter(1800); else clearTimeout(minuteur); }, { threshold: .35 }).observe(bloc);
   });

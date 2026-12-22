@@ -195,8 +195,6 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .etape dl { display: grid; gap: 12px; }
 .etape dt { font-weight: 600; color: var(--accent); }
 .issue { margin-top: 22px; padding-top: 14px; border-top: 3px solid var(--orange); }
-.volets > li:nth-child(4) .bouton::before { background: var(--noir); }
-html:not(.js) .suivant { display: none; }
 /* Flèche sur le numéro qui suit le volet ouvert */
 .js .volets > .ouvert + li .ouvrir::after { content: ""; position: absolute; width: 11px; height: 11px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; }
 @media (min-width: 900px) {
@@ -226,8 +224,6 @@ html:not(.js) .suivant { display: none; }
   .js .volets.invite > .ouvert + li { grid-template-rows: 82px 0fr; }
   .etape { padding-top: 6px; }
   .etape .titre { display: none; }
-  .etape .pile { display: contents; }
-  .etape .suivant { order: 1; justify-self: start; }
 }
 
 /* ---------- Équipe ---------- */
