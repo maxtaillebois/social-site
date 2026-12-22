@@ -21,8 +21,8 @@
       '....................', '.......hhhhhh.......', '.....hhHHhhHHhh.....', '....hHHHhhHHHHHh....', '...hHHHHHHHHHHHHh...',
       '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..',
       '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsBSSSSSSSLLLSSS..', '..sSBSSpSSSSLLLSSS..',
-      '...sBbSSSSSsssSSSb..', '....BbbSBbbbbbbBSb..', '....BbbbbSSSSSSbbb..', '....BbbbSSmmmmSbb...', '.....BbbbSSSSSSbb...',
-      '.....BbbbbbBBbbb....', '......BBbbbbbbb.....', '........BBbbb.......', '....................'],
+      '...sBSSSSSSsssSSSS..', '....BbSSSbbbbbbSSb..', '....BbSSbSSSSSSbSb..', '....BbSSSSmmmmSSb...', '.....BbSSSSSSSSbb...',
+      '.....BbbSSbbSSbb....', '......BbbbbbbbB.....', '....................', '....................'],
     ced: [
       '....................', '.......hhhhhh.......', '.....hhHHhhHHhh.....', '....hHHHhhHHHHHh....', '...hHHHHHHHHHHHHh...', '..hHHHHHHHddHHHHd...', '..dHHHHdSLLLLLHHd...', '..dHHHdSLLLLLLLLd...', '..ddHHdSLLLLLLLLL...', '..ddHdSSnnnnSLnnnn..', '..sSdSSSSSSSLLSSSS..', '.sSLsSSSWESSLLWESS..', '.sSLsSSSWESSLLWESS..', '.sSsSSSSSSSSLLLSSS..', '..sSSSSpSSSSLLLSSp..', '...sSSSSSSsssSSSS...', '....SSSSSSSSSSSSS...', '....SSSmWWWWWmSS....', '....sSSSmWWWmSSS....', '.....sSSSSSSSSS.....', '.....ssSSSSSSSs.....', '......sssSSSss......', '........sss.........', '....................']
   };
