@@ -294,14 +294,14 @@ fieldset.champ { border: 0; margin: 0; padding: 0; min-width: 0; }
 .pied a { text-decoration-color: var(--filet); }
 
 /* ---------- Mouvement ---------- */
-/* Accueil : les corvées se barrent une à une, puis le titre s'écrit. Une fois, au chargement. */
+/* Accueil : un seul trait barre les quatre corvées, puis le titre s'écrit. Une fois, au chargement. */
 @keyframes rature { from { background-size: 0% 3px; } to { background-size: 100% 3px; } }
 @keyframes ecriture { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
 @keyframes pose { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes retrait { to { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  .js .corvees s { animation: rature .38s var(--douce) both; animation-delay: calc(var(--k) * 300ms + 350ms); }
-  .js .ouverture h1 { animation: ecriture 1s cubic-bezier(.5, 0, .2, 1) 1.55s both; }
+  .js .corvees s { --trait: 550ms; animation: rature calc(var(--l) * var(--trait)) linear calc(var(--d) * var(--trait) + 300ms) both; }
+  .js .ouverture h1 { animation: ecriture .85s cubic-bezier(.5, 0, .2, 1) .8s both; }
   @view-transition { navigation: auto; }
   main { view-transition-name: page; }
   ::view-transition-old(page) { animation: retrait .2s ease-in both; }
