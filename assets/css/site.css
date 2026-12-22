@@ -122,7 +122,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .obtenir { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(28px, 4vw, 60px); margin-top: clamp(36px, 5vw, 68px); }
 .obtenir b { display: block; color: var(--canard); font-size: 20px; line-height: 1.3; margin-bottom: 4px; }
 
-/* ---------- Les quatre briques (accueil) ---------- */
+/* ---------- Les quatre étapes (accueil) ---------- */
 .mur { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-radius: 8px; overflow: hidden; }
 .mur li { padding: 24px 26px 30px; color: var(--blanc); background: var(--canard); display: flex; flex-direction: column; gap: 8px; min-height: 230px; }
 .mur li:nth-child(2) { background: #1c6472; }
@@ -165,7 +165,7 @@ h3 { font-size: clamp(22px, 2vw, 28px); line-height: 1.15; }
 .conviction .grand { font-family: var(--titre); font-size: clamp(34px, 4.4vw, 66px); line-height: 1.04; color: var(--canard); }
 .conviction .grand span { display: block; }
 
-/* ---------- Accompagnement : à chaque étape, une brique de plus ---------- */
+/* ---------- Accompagnement : la ligne de chaque étape est un rail ---------- */
 .etapes { list-style: none; }
 .etapes > li + li { margin-top: clamp(48px, 7vw, 96px); }
 .etape { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px clamp(32px, 6vw, 96px); padding-top: 34px; }

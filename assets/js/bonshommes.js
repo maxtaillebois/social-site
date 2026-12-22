@@ -176,26 +176,21 @@
       un('max', 92, 1, 0); un('adr', 148, -1, 2.6);
       objet(() => { pt(117, 76, 7, 14, CANARD); pt(117, 80, 7, 2, CANARD2); pt(118, 72, 5, 4, ORANGE); });
     },
-    /* Accompagnements : quatre briques, une par étape. */
-    briques(e) {
-      const v = e.v, n = Math.floor(v + .001), k = v - n, porte = k > .01;
-      const pos = [[62, 98], [92, 98], [77, 86], [77, 74]];
-      const teintes = [CANARD, CANARD2, ORANGE, OR2];
-      parquet(4, 196);
-      objet(() => { pt(40, 104, 76, 6, GRIS); pt(40, 104, 76, 2, '#d5d9da'); });
-      const brique = (x, y, i) => objet(() => { pt(x - 14, y - 6, 28, 11, teintes[i]); pt(x - 14, y - 6, 28, 2, i < 2 ? '#5f9ba7' : '#ffc46b'); lettre(String(i + 1), x - 1, y - 2, BLANC); });
-      for (let i = 0; i < Math.min(n, 4); i++) brique(...pos[i], i);
-      objet(() => { pt(160, 104, 34, 3, BOIS); pt(164, 107, 4, 3, BOIS2); pt(186, 107, 4, 3, BOIS2); });
-      for (let i = 3; i >= n + (porte ? 1 : 0); i--) brique(177, 98 - (3 - i) * 12, i);
-      const tr = e.t * 5, lisse = porte && k > .75;
-      bonhomme('max', 28, { f: 1, main: lisse ? [48 + Math.sin(tr * 2) * 4, 78] : [44, 84], main2: [42, 88], penche: lisse ? 3 : 0, clin: clin(e.t, 0), chapeau: casque, pieds: [[-6, 0], [6, 0]] });
-      objet(() => { const x = lisse ? 48 + Math.sin(tr * 2) * 4 : 44, y = lisse ? 78 : 84; pt(x + 1, y - 1, 4, 2, BOIS); pt(x + 5, y - 1, 8, 2, GRIS); pt(x + 7, y + 1, 5, 1, GRIS); });
-      if (porte && n < 4) {
-        const u = doux(borne(k / .7)), x = mix(158, pos[n][0] + 34, u), pose = doux(borne((k - .7) / .3));
-        const bx = mix(x - 15, pos[n][0], pose), by = mix(78, pos[n][1], pose);
-        bonhomme('adr', x, { f: -1, main: [bx + 8, by + 4], main2: [bx + 4, by + 5], pieds: u < 1 ? marche(k * 26) : [[-6, 0], [6, 0]], chapeau: casque, penche: -pose * 4, clin: clin(e.t, 2) });
-        brique(bx, by, n);
-      } else bonhomme('adr', 140, { f: -1, main: [130, n >= 4 ? 88 : 86], main2: n >= 4 ? [124, 58 + Math.sin(e.t * 8) * 2] : [127, 90], chapeau: casque, clin: clin(e.t, 2) });
+    /* Accompagnement : la draisine. Elle roule avec le défilement, entre en gare à chaque étape, puis repart. */
+    draisine(e) {
+      const q = e.anime ? e.q : .55, arret = L - 96, dernier = e.n >= 4;
+      const x = q < .7 || dernier ? mix(-60, arret, doux(borne((q - .04) / .4))) : mix(arret, L + 60, Math.pow(borne((q - .7) / .26), 1.6));
+      g.fillStyle = BOIS2; for (let k = 4; k < L; k += 12) g.fillRect(k, 110, 6, 1);
+      g.fillStyle = GRIS2; g.fillRect(0, 108, L, 2);
+      objet(() => { pt(L - 23, 70, 3, 38, BOIS2); pt(L - 35, 52, 27, 20, CANARD); pt(L - 33, 54, 23, 16, CANARD2); pt(L - 32, 55, 21, 14, CANARD); lettre(String(e.n), L - 25, 57, BLANC, 2); });
+      const a = Math.sin(x * .075) * .42, gx = x - Math.cos(a) * 15, gy = 68 - Math.sin(a) * 15, dx = x + Math.cos(a) * 15, dy = 68 + Math.sin(a) * 15;
+      const plie = y => 24 - Math.max(0, (y - 66) * .6);
+      bonhomme('max', x - 27, { f: 1, sol: 93, hanche: plie(gy), penche: 2 + (gy - 68) * .3, main: [gx, gy], main2: [gx + 1, gy - 1], pieds: [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
+      bonhomme('adr', x + 27, { f: -1, sol: 93, hanche: plie(dy), penche: -2 - (dy - 68) * .3, main: [dx, dy], main2: [dx - 1, dy - 1], pieds: [[-5, 0], [5, 0]], clin: clin(e.t, 2) });
+      objet(() => { ligne(x - 8, 92, x, 69, 3, CANARD); ligne(x + 8, 92, x, 69, 3, CANARD); });
+      objet(() => { ligne(gx, gy, dx, dy, 3, ORANGE); pt(gx - 2, gy - 2, 4, 5, BOIS2); pt(dx - 2, dy - 2, 4, 5, BOIS2); pt(x - 1, 67, 3, 3, NOIR); });
+      objet(() => { pt(x - 38, 93, 76, 5, BOIS); pt(x - 38, 93, 76, 1, BOIS3); });
+      for (const d of [-22, 22]) objet(() => { disque(x + d, 101, 6, GRIS2); disque(x + d, 101, 4, '#d5dadb'); for (let k = 0; k < 3; k++) { const b = x / 6 + k * 1.047; ligne(x + d - Math.cos(b) * 4, 101 - Math.sin(b) * 4, x + d + Math.cos(b) * 4, 101 + Math.sin(b) * 4, 1, NOIR); } disque(x + d, 101, 1, ORANGE); });
     },
     /* Missions : le laboratoire. */
     labo(e) {
@@ -253,16 +248,16 @@
       objet(() => { const r = pose ? 20 : 30, h = pose ? 9 : 14; for (let j = 0; j < h; j++) { const w = Math.sqrt(1 - Math.pow((h - j) / (h + 1), 2)) * r; for (let i = -w; i < w; i++) pt(vx + i, vy - h + j + (pose ? 9 : 0), 1, 1, Math.floor((i / w + 1) * 2.5) % 2 ? BLANC : ORANGE); } });
       bonhomme('adr', x, { f: pose ? -1 : 1, sol: R(y), pieds: pose ? [[-5, 0], [6, 0]] : [[-6, -3 + Math.sin(e.t * 3)], [7, -5]], main: pose ? [x - 14, 62 + Math.sin(e.t * 7) * (e.anime ? 2 : 0)] : [x - 9, y - 58], main2: pose ? [x - 9, SOL - 24] : [x + 12, y - 58], coude: pose ? 1 : -1, clin: clin(e.t, 2) });
     },
-    /* Accueil : ils marchent sur le mur des quatre étapes, au rythme du défilement. */
-    balade(e) {
-      const x = mix(74, L - 34, borne((e.p - .12) / .62)), f = e.sens, h = e.bouge ? Math.abs(Math.sin(x * .2)) : 0;
-      const pas = d => e.bouge ? marche(x * .2 + d) : [[-5, 0], [5, 0]];
-      bonhomme('adr', x, { f, main: [x + f * 10, 82 - h], main2: [x + f * 17, 82 - h], pieds: pas(0), chapeau: casque, clin: clin(e.t, 2) });
-      objet(() => { pt(x + f * 14 - 11, 69 - h, 22, 10, ORANGE); pt(x + f * 14 - 11, 69 - h, 22, 2, '#ffc46b'); });
-      objet(() => { pt(x + f * 9 - 2, 79 - h, 4, 3, TEINTES.adr.S); }, null);
-      const m = x - f * 0 - 46, tr = e.bouge ? 0 : Math.sin(e.t * 2) * 2;
-      bonhomme('max', m, { f, main: [m + f * 14, 80 + tr], main2: [m - f * 5, 86], pieds: pas(2), chapeau: casque, clin: clin(e.t, 0) });
-      objet(() => { pt(m + f * 14 + (f > 0 ? 1 : -5), 78 + tr, 4, 2, BOIS); pt(m + f * 14 + (f > 0 ? 5 : -13), 78 + tr, 8, 3, GRIS); });
+    /* Accueil : les géomètres. Adrien vise dans la lunette, Maxime porte la mire d'une étape à l'autre. */
+    geometres(e) {
+      const ax = 20, lx = ax + 25, x = mix(lx + 62, L - 22, borne(((e.anime ? e.q : .6) - .14) / .5)), h = e.bouge ? Math.abs(Math.sin(x * .2)) * 1.5 : 0;
+      const f = e.bouge ? e.sens : -1, mx = x + (e.bouge ? f : -1) * 13;
+      g.fillStyle = ORANGE; for (let k = lx + 13; k < mx - 5; k += 6) g.fillRect(k, 58, 3, 1);
+      bonhomme('adr', ax, { f: 1, penche: 2, tete: [0, 0], main: [lx - 3, 65], main2: [lx - 5, 68], clin: false });
+      objet(() => { ligne(lx + 1, 66, lx - 9, 109, 2, BOIS); ligne(lx + 1, 66, lx + 11, 109, 2, BOIS); ligne(lx + 1, 66, lx + 2, 107, 2, BOIS2); });
+      objet(() => { pt(lx - 3, 64, 9, 3, GRIS2); pt(lx - 1, 60, 5, 5, CANARD); pt(lx - 8, 56, 17, 5, CANARD); pt(lx - 8, 56, 17, 1, CANARD2); pt(lx + 9, 55, 3, 7, ORANGE); pt(lx - 10, 57, 2, 3, NOIR); });
+      objet(() => { for (let k = 0; k < 10; k++) pt(mx - 2, 26 + k * 8 - h, 5, 8, k % 2 ? BLANC : ORANGE); pt(mx - 2, 106 - h, 5, 3, NOIR); });
+      bonhomme('max', x, { f, main: [mx, 76 - h], main2: [mx, 66 - h], pieds: e.bouge ? marche(x * .2) : [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
     },
     /* Règles du jeu : la salle des coffres. */
     coffre(e) {
@@ -339,7 +334,7 @@
   const scenes = [...document.querySelectorAll('canvas.scene-pixels')].filter(k => SCENES[k.dataset.scene]).map(k => {
     k.width = L; k.height = H;
     const n = +(k.dataset.n || 0);
-    return { k, L: 200, sens: 1, etape: n, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, v: Math.max(n - 1, 0), n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
+    return { k, L: 200, sens: 1, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, q: 0, v: 0, n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
   });
   if (!scenes.length) return;
 
@@ -352,8 +347,8 @@
   const peindre = s => {
     g = s.x; L = s.L; g.clearRect(0, 0, L, H);
     const fixe = !anime();
-    if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.nom === 'briques' ? s.n : s.v; }
-    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.cible - s.r) > 3, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
+    if (fixe) { s.p = .75; s.v = s.nom === 'peintres' ? 100 : s.nom === 'imprimerie' ? s.mot.length : s.v; }
+    SCENES[s.nom]({ t: fixe ? .9 : s.t, p: s.p, q: s.q, r: fixe ? 60 : s.r, v: s.v, n: s.n, mot: s.mot, anime: !fixe, sens: s.sens, bouge: !fixe && Math.abs(s.p - s.q) > .006, actif: !fixe && (s.v < s.mot.length || s.t - s.touche < 1.2) });
   };
   let avant = 0, dernierY = scrollY, tourne = false;
   const boucle = m => {
@@ -364,8 +359,7 @@
     const dy = scrollY - dernierY; dernierY = scrollY;
     scenes.forEach(s => {
       if (!s.vu) return;
-      s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
-      if (s.nom === 'briques' && s.p > .22) s.v = Math.min(s.n, s.v + d * .5);
+      s.t += d; s.cible += dy; s.q += (s.p - s.q) * .22; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s);
       if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
