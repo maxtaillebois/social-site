@@ -267,7 +267,7 @@
       objet(() => { ligne(lx + 1, 66, lx - 9, 109, 2, BOIS); ligne(lx + 1, 66, lx + 11, 109, 2, BOIS); ligne(lx + 1, 66, lx + 2, 107, 2, BOIS2); });
       objet(() => { pt(lx - 3, 64, 9, 3, GRIS2); pt(lx - 1, 60, 5, 5, CANARD); pt(lx - 8, 56, 17, 5, CANARD); pt(lx - 8, 56, 17, 1, CANARD2); pt(lx + 9, 55, 3, 7, ORANGE); pt(lx - 10, 57, 2, 3, NOIR); });
       objet(() => { for (let k = 0; k < 10; k++) pt(mx - 2, 26 + k * 8 - h, 5, 8, k % 2 ? BLANC : ORANGE); pt(mx - 2, 106 - h, 5, 3, NOIR); });
-      bonhomme('max', x, { f, main: [mx, 76 - h], main2: [mx, 66 - h], pieds: e.bouge ? marche(x * .2) : [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
+      bonhomme('max', x, { f, main: [mx, 76 - h], main2: [mx, 66 - h], pieds: e.bouge ? marche(x * .2 * f) : [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
     },
     /* Règles du jeu : la salle des coffres. */
     coffre(e) {
