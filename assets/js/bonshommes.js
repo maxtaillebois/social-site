@@ -138,6 +138,9 @@
     0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '-': '00700', '\'': '22000', '.': '00002', '&': '25257', '?': '61202' }).forEach(([k, v]) => ABC[k] = v);
   const lettre = (k, x, y, teinte, z = 1) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i * z, y + j * z, z, z, teinte); }); };
 
+  /* Place de chaque panneau de gare le long de la ligne, de 0 (gauche) à 1 (droite) */
+  const GARES = [.58, .92, .34, .76], gare = (l, n) => R(borne(l * GARES[(n - 1) % 4], 118, l - 22));
+
   /* ---------- les scènes ---------- */
   const SCENES = {
     /* Accueil : la machine à retrouver le temps. Le défilement tourne la manivelle et remonte l'horloge. */
@@ -178,10 +181,10 @@
     },
     /* Accompagnement : la draisine. Elle roule avec le défilement, entre en gare à chaque étape, puis repart. */
     draisine(e) {
-      const x = e.anime ? e.x : L - 96;
+      const P = gare(L, e.n), x = e.anime ? e.x : P - 74;
       g.fillStyle = BOIS2; for (let k = 4; k < L; k += 12) g.fillRect(k, 110, 6, 1);
       g.fillStyle = GRIS2; g.fillRect(0, 108, L, 2);
-      objet(() => { pt(L - 23, 70, 3, 38, BOIS2); pt(L - 35, 52, 27, 20, CANARD); pt(L - 33, 54, 23, 16, CANARD2); pt(L - 32, 55, 21, 14, CANARD); lettre(String(e.n), L - 25, 57, BLANC, 2); });
+      objet(() => { pt(P - 1, 70, 3, 38, BOIS2); pt(P - 13, 52, 27, 20, CANARD); pt(P - 11, 54, 23, 16, CANARD2); pt(P - 10, 55, 21, 14, CANARD); lettre(String(e.n), P - 3, 57, BLANC, 2); });
       const a = Math.sin(x * .055) * .42, gx = x - Math.cos(a) * 15, gy = 68 - Math.sin(a) * 15, dx = x + Math.cos(a) * 15, dy = 68 + Math.sin(a) * 15;
       const plie = y => 24 - Math.max(0, (y - 66) * .6);
       bonhomme('max', x - 27, { f: 1, sol: 93, hanche: plie(gy), penche: 2 + (gy - 68) * .3, main: [gx, gy], main2: [gx + 1, gy - 1], pieds: [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
@@ -354,8 +357,8 @@
      Vitesses en pixels par image, à quinze images par seconde. */
   const suivre = s => {
     if (s.nom === 'draisine') {
-      const arret = s.L - 96, depart = Math.max(-60, arret - TRAJET);
-      const but = s.p < .72 || s.n >= 4 ? mix(depart, arret, doux(borne((s.p - .05) / .5))) : mix(arret, s.L + 60, borne((s.p - .72) / .24));
+      const arret = gare(s.L, s.n) - 74, depart = Math.max(-60, arret - TRAJET);
+      const but = s.p < .72 || s.n >= 4 ? mix(depart, arret, doux(borne((s.p - .05) / .5))) : mix(arret, Math.min(arret + TRAJET, s.L + 60), borne((s.p - .72) / .24));
       if (s.pos === undefined) s.pos = depart;
       s.pos += borne((but - s.pos) * .22, -4, 4);
       return;
