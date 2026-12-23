@@ -217,32 +217,45 @@
     0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71122', 8: '75757', 9: '75716', '-': '00700', '\'': '22000', '.': '00002', '&': '25257', '?': '61202' }).forEach(([k, v]) => ABC[k] = v);
   const lettre = (k, x, y, teinte, z = 1) => { const m = ABC[k]; if (m) [...m].forEach((r, j) => { for (let i = 0; i < 3; i++) if (+r & (4 >> i)) pt(x + i * z, y + j * z, z, z, teinte); }); };
 
-  /* Le robot que peint Adrien : dessin original, aux couleurs de Social */
+  /* Le robot que peint Adrien, d'après la photo fournie par Maxime : une case = .75 pixel de dessin */
   const ROBOT = [
-    '....................',
-    '...OO..........OO...',
-    '...OO..........OO...',
-    '....N..........N....',
-    '....NN........NN....',
-    '..NNNNNNNNNNNNNNNN..',
-    '.NttttttttttttttttN.',
-    '.NtTTTTTTTTTTTTTTTN.',
-    '.NTTBBBBTTTTBBBBTTN.',
-    '.NTBBBBBBTTBBBBBBTN.',
-    '.NTBBNNBBTTBBNNBBTN.',
-    '.NTBBNNBBTTBBNNBBTN.',
-    '.NTBBBBBBTTBBBBBBTN.',
-    '.NTTBBBBTTTTBBBBTTN.',
-    '.NTTTTTTTTTTTTTTTTN.',
-    '.NTOOTNTTTTTTNTOOTN.',
-    '.NTOOTTNNNNNNTTOOTN.',
-    '.NTTTTTTTTTTTTTTTTN.',
-    '..NNNNNNNNNNNNNNNN..',
-    '........NGGN........',
-    '......NNNNNNNN......',
-    '.....NOOOOOOOON.....',
-    '....NOOOBBBBOOON....',
-    '....NOOOBBBBOOON....'
+    '....................................................................', '.............................iiiiiiiii..............................',
+    '.........................iiiiiiiiiiiiiiii...........................', '.......................iiiiiiihhhhhhhhiiiii.........................',
+    '.....................iiiiiiihhhhhhhhhhhhiiii........................', '....................iiiiiiihhhhhhhhhhhhhhhiii.......................',
+    '...................iiiiiihhhhhhhhhhhhhhhhhhhii......................', '..................iiiiiihhhhhhhhhhhhhhhhhhhhhii.....................',
+    '.................iiiiiihhhhhhhhhhhhhhhhhhhhhhhhh....................', '.................iiiihhhhhhhhhhhhhhhhhhhhhhhhhggf...................',
+    '................hiiihhhhhhhhhhhhhhhhhghhhhhhhhgff...................', '................iihiiihhhhhhhhhggggggghhhhhhhggfee..................',
+    '................iihiiihhhhhhhgggggggggggghhhhhgfee..................', '................iihhhhhhhhggggggggggggggghhihhgfeee.................',
+    '...............iihhhhihhhhggggggggffffggghiihhgfeee.................', '...............iihhhiihhggggggggffffffffghiiihfgede.................',
+    '...............iihhhhhggggggfffffffffffefhiiihggfdee................', '...............iihhhhhggggggffffgggffffeegiiihgggdee................',
+    '...............iihihhgggfggffffgggfffffeeghiihfggeee................', '...............iihhhhgggffffffggggffffeeeghiihffgdee................',
+    '...............iihhhgggfffffffffffffeeeeegggihfffefed...............', '...............ihghhgffffeeeeeefffffeeeeefffhifffffee...............',
+    '...............ihghgffeeeeeeeeeffeeeeeeeeffegigfffffe...............', '...............igfggfeeeedeeeffffeeeeeeeeeeeehhgffffe...............',
+    '...............hgfffeeeeddeeeeeeeeeddddddddeeeggffffe...............', '...............ggffededdddddddddeeedddddccdddefggfffe...............',
+    '...............gffedccccccddddddddddcccccddddddfggffe...............', '...............gfeddcbbbbccddddddddcccbcbbbbfddeggffe...............',
+    '..............igfebbbbbaabccdededddccbcgyyiggedeggffe...............', '..............iggegyigcbaabcdeeddddccbggyaaggfdeggfeec..............',
+    '..............hgegyaaygcbbbcdefeeedddccgyyygffeefffedc..............', '..............hgdggyyggcbbbcdefeggfgeddeeeegffeefffede..............',
+    '..............igdddcccdcccccdfffhhhgddeefffffffffffedgf.............', '..............igeddddedccdccdfffhhhfdeeefffffffgfffechh.............',
+    '..............igfeddddddddccdfffhhheeeeffffffffgfffedig.............', '..............igfeddddddddccefffhhheeeeeeffffffggffedig.............',
+    '..............igffeeedddddcdeffgihifeeeeeffffffgggfeei..............', '..............igffeeeeedddcdfggghhhfeeeeeefffffggffefi..............',
+    '...............gfffeeeddddcefgghhggfeeeeeeeffffgfffefi..............', '...............ggffeeeddddcfgggghgffeeeffffffffffffegi..............',
+    '...............hggfeedddddcggggghgffeeeefggffffffgfdhi..............', '...............iggffeeedddchhhghhhgfeeeefffffffffgedi...............',
+    '...............hfffeeedddcehgghhihheeffffffeeeefffeeh...............', '................gfeeeddddcegggghgggeeefffffeeeefgfef................',
+    '................gffedddddddefffgedfeeefffeeeeefgffec................', '................fffedddddddbbdffdceffffffeeeeefgfee.................',
+    '.................feedddddddddccddeefffffeeeeefggfee.................', '.................ffeddddddddddddeffffffeeeeeefggfee.................',
+    '.................efeddddddddeeffgfffffeeeeeeeggffed.................', '..................ffeccddddeefgggfffffeeedeefggfee..................',
+    '..................efedccdddefggggffffeeeedeefggfee..................', '...................ffdccdddeeeefeeeeeebbdddeggfee...................',
+    '...................efeddcbbbbddedbbbbbbcdddfggede...................', '....................ffddcccbbbbbbbcdeeedddeggfee....................',
+    '....................dfeddddeeffffeeeeeeeddfhged.....................', '.....................deeddddeffffeeeeeeddeghfed.....................',
+    '......................eeeddddddeeeedeeeeeghgde......................', '......................ceeeddddddddddeeeefhhfe.......................',
+    '.......................deedddddededddeefhhfde.......................', '........................ddddddeeeeeedeefhheda.......................',
+    '........................cddeddeeefeeeefhgfeaaa......................', '.........................dddddefeeeeefghgebaaaa.....................',
+    '........................caddddeeeeeeeeffeaiicaa.....................', '........................baaddddddddddefdaadgifaa....................',
+    '.......................daaaacddddddddebaahddhidaa...................', '.......................aaaafabddddddcaaabidchghba...................',
+    '......................gaaaeibaaaaabbbaaaceddiffhba..................', '......................eaabiieaaaaabbdaaaabeihifeiaf.................',
+    '.....................iaaciihgbdaaaaafbbaabefiihffgb.................', '.....................cagiiihgddbaaaafcaabdefiiigffdd................',
+    '....................ebhiiihgfgccdccecbcccddeghhhgffcf...............', '...................giiiiiggfffddcccebbcccddeghgfffffdii.............',
+    '..................iiiiiiiihffgfdcccfccccdddeefffeffeefhi............'
   ];
 
   /* Place de chaque panneau de gare le long de la ligne, de 0 (gauche) à 1 (droite) : écarts inégaux, exprès */
@@ -458,13 +471,13 @@
     },
     /* Comment ce site est fait : le portrait au pixel. */
     peintres(e) {
-      const ENCRES = { '.': CLAIR, N: NOIR, T: CANARD, t: CANARD2, O: ORANGE, B: BLANC, G: GRIS };
-      const map = ROBOT, tot = 24 * 20, n = Math.floor(borne(e.v / 100) * tot);
+      const ENCRES = { '.': CANARD, a: NOIR, b: '#35474d', c: '#566a70', d: '#75898e', e: '#93a5a9', f: '#afbfc2', g: '#cbd7d9', h: '#e6eded', i: BLANC, y: '#3f8fc4' };
+      const Z = .75, B = 3, lg = ROBOT[0].length, ht = ROBOT.length, tot = Math.ceil(ht / B) * lg, n = Math.floor(borne(e.v / 100) * tot);   // des touches hautes de B cases, en aller-retour, de bas en haut
       parquet(4, 196);
       objet(() => { ligne(98, 20, 82, 109, 3, BOIS2); ligne(112, 20, 130, 109, 3, BOIS2); pt(76, 84, 60, 4, BOIS); });
       objet(() => { pt(77, 24, 58, 60, BLANC); });
-      objet(() => { let k = 0; for (let j = 23; j >= 0; j--) for (let i = 0; i < 20; i++, k++) if (k < n) { const q = map[j][i]; pt(86 + i * 2, 30 + j * 2, 2, 2, ENCRES[q]); } }, null);
-      const k = Math.min(n, tot - 1), px = 86 + (k % 20) * 2, py = 30 + (23 - Math.floor(k / 20)) * 2, fini = n >= tot;
+      objet(() => ROBOT.forEach((rang, j) => { const b = Math.floor((ht - 1 - j) / B); for (let i = 0; i < lg; i++) if (b * lg + (b % 2 ? lg - 1 - i : i) < n) { c.fillStyle = ENCRES[rang[i]]; c.fillRect(80.5 + i * Z, 26.5 + j * Z, Z, Z); } }), null);
+      const k = Math.min(n, tot - 1), b = Math.floor(k / lg), px = 80 + (b % 2 ? lg - 1 - k % lg : k % lg) * Z, py = 26 + Math.max(ht - (b + 1) * B, 0) * Z, fini = n >= tot;
       const haut = borne((78 - py) / 48) * 22;
       objet(() => { ligne(140, 109, 152, 58, 2, BOIS2); ligne(168, 109, 158, 58, 2, BOIS2); for (let j = 0; j < 5; j++) pt(142 + j * 2.2, 100 - j * 9, 25 - j * 4, 2, BOIS3); });
       const main = fini ? [142, 74] : [Math.max(px + 14, 133), py + 4];
