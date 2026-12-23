@@ -1,0 +1,86 @@
+/* Site Social. Le panneau « Nouveautés » : les annonces des éditeurs d'IA, rangées par jour.
+   Il s'ouvre sur les annonces du jour ; « Charger plus » remonte les jours précédents.
+   Les données viennent de nouveautes/annonces.json, mis à jour matin et soir par une tâche planifiée. */
+(() => {
+  const bouton = document.querySelector('.ouvre-nouveautes');
+  if (!bouton || !window.HTMLDialogElement) return;
+  const PAR_PAGE = 5;   // « Charger plus » ajoute des jours entiers, jusqu'à atteindre au moins ce nombre d'annonces
+  const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
+  const jourDe = d => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(d);
+  const enLettres = iso => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z')).replace(/ 1 /, ' 1er ');
+
+  const panneau = el('dialog', 'nouveautes clair');
+  panneau.id = 'nouveautes';
+  panneau.setAttribute('aria-labelledby', 'nouveautes-titre');
+  const haut = el('div', 'nouveautes-haut'), titre = el('h2', '', 'Nouveautés'), fermer = el('button', 'nouveautes-fermer', 'Fermer');
+  titre.id = 'nouveautes-titre'; fermer.type = 'button';
+  haut.append(titre, fermer);
+  const corps = el('div', 'nouveautes-corps');
+  corps.tabIndex = -1;
+  const chapo = el('p', 'nouveautes-chapo', 'Nous suivons chaque jour les annonces de Claude, ChatGPT, Gemini, Mistral, DeepSeek, Kimi et GLM.');
+  const liste = el('div'), plus = el('button', 'bouton nouveautes-plus', 'Charger plus'), note = el('p', 'petit nouveautes-note');
+  plus.type = 'button'; plus.hidden = true;
+  corps.append(chapo, liste, plus, note);
+  panneau.append(haut, corps);
+  document.body.append(panneau);
+
+  let reste = [];
+  const jour = (iso, annonces, aujourdhui) => {
+    const s = el('section', 'nouveautes-jour');
+    const date = enLettres(iso);
+    s.append(el('h3', '', iso === aujourdhui ? `Aujourd’hui, ${date}` : date[0].toUpperCase() + date.slice(1)));
+    if (!annonces.length) { s.append(el('p', '', 'Aucune annonce à signaler pour l’instant.')); return s; }
+    const ul = el('ul');
+    annonces.forEach(a => {
+      const li = el('li'), t = el('p', 'nouveautes-nom');
+      li.append(el('p', 'nouveautes-editeur', a.editeur));
+      if (/^https:\/\//.test(a.lien)) {
+        const l = el('a', '', a.titre);
+        l.href = a.lien; l.target = '_blank'; l.rel = 'noopener';
+        l.append(el('span', 'sr', ' (annonce officielle, nouvel onglet)'));
+        t.append(l);
+      } else t.textContent = a.titre;
+      li.append(t, el('p', '', a.resume));
+      ul.append(li);
+    });
+    s.append(ul);
+    return s;
+  };
+  const suivants = () => {
+    let n = 0, premier = null;
+    while (reste.length && n < PAR_PAGE) {
+      const [iso, annonces] = reste.shift(), s = jour(iso, annonces);
+      liste.append(s); n += annonces.length; premier = premier || s;
+    }
+    plus.hidden = !reste.length;
+    return premier;
+  };
+  const remplir = async () => {
+    note.textContent = '';
+    try {
+      const rep = await fetch('nouveautes/annonces.json', { cache: 'no-cache' });
+      if (!rep.ok) throw new Error(rep.status);
+      const { maj, annonces } = await rep.json(), aujourdhui = jourDe(new Date()), jours = new Map();
+      annonces.forEach(a => jours.set(a.date, [...(jours.get(a.date) || []), a]));
+      const duJour = [...jours].filter(([j]) => j >= aujourdhui).flatMap(([, l]) => l);
+      reste = [...jours].filter(([j]) => j < aujourdhui).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+      liste.replaceChildren(jour(aujourdhui, duJour, aujourdhui));
+      plus.hidden = !reste.length;
+      const quand = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(maj));
+      note.textContent = `Dernier relevé : ${quand}. Les résumés sont rédigés par une IA à partir des annonces officielles.`;
+    } catch (e) {
+      plus.hidden = true;
+      liste.replaceChildren(el('p', '', 'Les nouveautés ne se chargent pas. Réessayez dans un instant.'));
+    }
+  };
+
+  bouton.setAttribute('aria-haspopup', 'dialog');
+  bouton.addEventListener('click', () => { corps.scrollTop = 0; remplir(); panneau.showModal(); document.documentElement.classList.add('fige'); });
+  fermer.addEventListener('click', () => panneau.close());
+  panneau.addEventListener('click', e => { if (e.target === panneau) panneau.close(); });   // clic sur le voile
+  panneau.addEventListener('close', () => document.documentElement.classList.remove('fige'));
+  plus.addEventListener('click', () => {
+    const s = suivants();
+    if (s) { const h = s.querySelector('h3'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  });
+})();
