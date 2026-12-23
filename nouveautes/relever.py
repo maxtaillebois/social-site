@@ -6,7 +6,8 @@ Panneau « Nouveautés » du site Social : relève les annonces de sept éditeur
   python3 nouveautes/relever.py publier choix.json    ajoute les annonces retenues à annonces.json
                           [--alerte-envoyee]          les pannes de ce relevé ont été signalées par mail
 
-choix.json : [{"id": 3, "titre": "…", "resume": "…"}], en français. La date, l'éditeur et le lien
+choix.json : [{"id": 3, "zone": "france", "titre": "…", "resume": "…"}], en français. « zone » vaut "france"
+(utilisable au moins en France) ou "ailleurs" (États-Unis ou reste du monde, sans la France). La date, l'éditeur et le lien
 viennent toujours du relevé, jamais du choix. Un choix vide ([]) est normal.
 
 Fichiers : annonces.json (lu par le site), suivi.json (annonces déjà vues, pannes en cours),
@@ -26,7 +27,8 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/140.0 Safari/537.36")
 JOURS_MAX = 10        # une annonce jamais vue mais plus vieille n'est pas une nouveauté
 JOURS_PREMIER = 30    # premier relevé, sans suivi.json
-TEXTE_MAX = 1500
+TEXTE_MAX = 3000      # les pays concernés sont souvent donnés à la fin du texte
+ZONES = ("france", "ailleurs")
 GARDEES = 400         # annonces conservées dans annonces.json
 
 PAGES = {
@@ -214,6 +216,8 @@ def publier(chemin, alerte):
         titre, resume = str(c.get("titre", "")).strip(), str(c.get("resume", "")).strip()
         if c.get("id") not in par_id:
             fautes.append(f"id inconnu : {c.get('id')}")
+        elif c.get("zone") not in ZONES:
+            fautes.append(f"id {c['id']} : zone à préciser, \"france\" ou \"ailleurs\" (voir CONSIGNES.md)")
         elif not 5 <= len(titre) <= 90 or not 30 <= len(resume) <= 260 or not resume.endswith("."):
             fautes.append(f"id {c['id']} : titre de 5 à 90 signes, résumé de 30 à 260 signes fini par un point")
         elif re.search(r"[<>—–]|https?:|www\.", titre + resume):
@@ -221,7 +225,8 @@ def publier(chemin, alerte):
         else:
             x = par_id[c["id"]]
             if (x["editeur"], x["date"], titre) not in deja:
-                neuves.append({"date": x["date"], "editeur": x["editeur"], "titre": titre, "resume": resume, "lien": x["lien"]})
+                neuves.append({"date": x["date"], "editeur": x["editeur"], "zone": c["zone"],
+                               "titre": titre, "resume": resume, "lien": x["lien"]})
     if fautes:
         sys.exit("Rien n'est publié :\n" + "\n".join(fautes))
     toutes = sorted(neuves + donnees["annonces"], key=lambda x: x["date"], reverse=True)[:GARDEES]

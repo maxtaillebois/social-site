@@ -13,10 +13,19 @@ Lecteurs : des dirigeants et des équipes d'organisations publiques, d'associati
 
 - Tout ce qui s'adresse aux développeurs et aux administrateurs : API, SDK, MCP, CLI, clés, console, journaux, déploiement.
 - Les corrections mineures, les réglages, les changements d'interface sans effet sur l'usage.
-- Les fonctions réservées à un pays hors d'Europe, les achats, les loisirs.
+- Les achats, les loisirs.
 - Les récapitulatifs et les doublons d'une annonce déjà publiée (relire les dernières entrées de `annonces.json`).
 
 Dans le doute, ne pas garder. Un relevé sans aucune annonce retenue est normal.
+
+## Dire où l'annonce s'applique
+
+Chaque annonce porte une « zone », affichée par un petit drapeau :
+
+- `"france"` (drapeau français) : on peut s'en servir au moins en France. C'est le cas si le texte cite la France, l'Union européenne, l'Espace économique européen ou le monde entier, et aussi s'il ne donne aucune limite de pays.
+- `"ailleurs"` (drapeau américain) : le texte réserve la fonction aux États-Unis ou à d'autres pays sans la France, ou exclut l'Europe (« outside the EEA », « sauf dans l'Espace économique européen »).
+
+Lire le texte relevé jusqu'au bout : les pays sont souvent cités à la fin. Une fonction annoncée « d'abord aux États-Unis, puis dans d'autres pays » est `"ailleurs"`. Si une partie seulement est ouverte en France, mettre `"france"`, ne décrire que cette partie ou dire ce qui manque. Pour une annonce `"ailleurs"`, nommer les pays dans le résumé quand le texte les donne.
 
 ## Écrire
 

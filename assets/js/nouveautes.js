@@ -1,6 +1,7 @@
 /* Site Social. Le panneau « Nouveautés » : les annonces des éditeurs d'IA, rangées par jour.
    Il s'ouvre sur les annonces du jour ou, s'il n'y en a pas, sur le dernier jour qui en compte ;
    « Charger plus » remonte les jours précédents.
+   Un petit drapeau dit où l'annonce s'applique (« zone » : france ou ailleurs).
    En bas, la scène « rotative » de bonshommes.js : ce script crée sa toile, il doit donc être chargé avant.
    Les données viennent de nouveautes/annonces.json, mis à jour matin et soir par une tâche planifiée. */
 (() => {
@@ -11,6 +12,9 @@
   const jourDe = d => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(d);
   const enLettres = iso => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z')).replace(/ 1 /, ' 1er ');
 
+  const ZONES = { france: 'Disponible en France', ailleurs: 'États-Unis ou reste du monde, pas encore en France' };
+  const drapeau = zone => { const d = el('span', `drapeau drapeau-${zone}`); d.setAttribute('aria-hidden', 'true'); return d; };
+
   const panneau = el('dialog', 'nouveautes clair');
   panneau.id = 'nouveautes';
   panneau.setAttribute('aria-labelledby', 'nouveautes-titre');
@@ -20,6 +24,8 @@
   const corps = el('div', 'nouveautes-corps');
   corps.tabIndex = -1;
   const chapo = el('p', 'nouveautes-chapo', 'Nous suivons chaque jour les annonces des principaux modèles d’IA.');
+  const legende = el('ul', 'nouveautes-legende');
+  Object.entries(ZONES).forEach(([zone, sens]) => { const li = el('li'); li.append(drapeau(zone), sens); legende.append(li); });
   const liste = el('div'), plus = el('button', 'bouton nouveautes-plus', 'Charger plus'), note = el('p', 'petit nouveautes-note');
   plus.type = 'button'; plus.hidden = true;
   const scene = el('div', 'perche milieu nouveautes-scene'), toile = el('canvas', 'scene-pixels');
@@ -27,7 +33,7 @@
   toile.setAttribute('role', 'img');
   toile.setAttribute('aria-label', 'Maxime tourne la manivelle d’une rotative. Un journal en sort, Adrien le brandit puis le range dans sa besace.');
   scene.append(toile);
-  corps.append(chapo, liste, plus, note, scene);
+  corps.append(chapo, legende, liste, plus, note, scene);
   panneau.append(haut, corps);
   document.body.append(panneau);
 
@@ -39,7 +45,14 @@
     const ul = el('ul');
     annonces.forEach(a => {
       const li = el('li'), t = el('p', 'nouveautes-nom');
-      li.append(el('p', 'nouveautes-editeur', a.editeur));
+      const tete = el('div', 'nouveautes-tete');
+      tete.append(el('p', 'nouveautes-editeur', a.editeur));
+      if (Object.hasOwn(ZONES, a.zone)) {
+        const d = drapeau(a.zone);
+        d.title = ZONES[a.zone];
+        tete.append(d, el('span', 'sr', ZONES[a.zone]));
+      }
+      li.append(tete);
       if (/^https:\/\//.test(a.lien)) {
         const l = el('a', '', a.titre);
         l.href = a.lien; l.target = '_blank'; l.rel = 'noopener';

@@ -4,6 +4,7 @@
   {
    "date": "2026-12-22",
    "editeur": "ChatGPT",
+   "zone": "france",
    "titre": "L’assistant de ChatGPT prend des notes en réunion",
    "resume": "Avec l’accord des participants, « dot » transcrit la réunion, puis fournit un compte rendu et la liste des actions à mener. Cette fonction arrive sur Mac, pour les abonnements Business et Enterprise.",
    "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
@@ -11,6 +12,7 @@
   {
    "date": "2026-12-22",
    "editeur": "Kimi",
+   "zone": "france",
    "titre": "Kimi K3.2 Flash, un modèle plus rapide et moins cher",
    "resume": "Moonshot propose un modèle plus petit pour les usages de tous les jours. Il lit le texte, les images et la vidéo, mais reste moins fort que K3.1 Pro sur les tâches difficiles.",
    "lien": "https://www.kimi.com/en/blog/kimi-k3-2-flash"
@@ -18,6 +20,7 @@
   {
    "date": "2026-12-21",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude Opus 5.6 et Claude Sonnet 5.6 sont disponibles",
    "resume": "Anthropic renouvelle ses deux modèles. Opus 5.6 vise les travaux longs et complexes, tandis que Sonnet 5.6 sert à rédiger des rapports ou à remplir des formulaires, y compris avec un compte gratuit.",
    "lien": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6"
@@ -25,6 +28,7 @@
   {
    "date": "2026-12-21",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude dessine des objets en 3D",
    "resume": "On décrit un objet, et Claude en propose un modèle que l’on peut corriger, tester, puis imprimer en 3D. La fonction est encore en version bêta.",
    "lien": "https://claude.com/changelog/design-3d-parts-in-claude"
@@ -32,6 +36,7 @@
   {
    "date": "2026-12-21",
    "editeur": "Mistral",
+   "zone": "france",
    "titre": "Mistral améliore la transcription de la parole",
    "resume": "La famille Voxtral 3.1 transcrit des enregistrements dans 54 langues et distingue les personnes qui parlent. Elle est proposée en version d’essai aux équipes qui développent des outils.",
    "lien": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family"
@@ -39,6 +44,7 @@
   {
    "date": "2026-12-18",
    "editeur": "ChatGPT",
+   "zone": "france",
    "titre": "ChatGPT Voice regarde ce qu’on lui montre",
    "resume": "Avec un abonnement Plus ou Pro, on peut partager sa caméra ou son écran sur téléphone pendant la conversation. La nouvelle voix, elle, arrive aussi dans la version gratuite.",
    "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
@@ -46,6 +52,7 @@
   {
    "date": "2026-12-18",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude rédige un document pendant qu’on lui parle",
    "resume": "En mode vocal, on peut lui demander une présentation, un texte ou un tableau, puis continuer la conversation pendant qu’il travaille. La fonction est en bêta sur les abonnements payants.",
    "lien": "https://claude.com/changelog/request-work-in-voice-mode"
@@ -53,6 +60,7 @@
   {
    "date": "2026-12-17",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude Sheets est ouvert à tous",
    "resume": "On demande un budget ou un tableau de suivi dans la conversation, et Claude crée une feuille de calcul que l’équipe peut ensuite modifier. La version gratuite y a droit aussi.",
    "lien": "https://claude.com/changelog/claude-sheets-is-generally-available"
@@ -60,6 +68,7 @@
   {
    "date": "2026-12-17",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Un tableau blanc partagé avec Claude",
    "resume": "Une équipe peut y poser ses idées, demander à Claude de les regrouper par thème, puis transformer le tableau en document ou en présentation.",
    "lien": "https://claude.com/changelog/claude-whiteboards-is-now-generally-available"
@@ -67,6 +76,7 @@
   {
    "date": "2026-12-17",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude traduit une conversation à voix haute",
    "resume": "Deux personnes qui ne parlent pas la même langue partagent un téléphone, et Claude traduit pour chacune. La fonction est en bêta et demande un abonnement ; Anthropic conseille de vérifier les points importants.",
    "lien": "https://claude.com/changelog/claude-translates-face-to-face-conversations"
@@ -74,6 +84,7 @@
   {
    "date": "2026-12-17",
    "editeur": "Mistral",
+   "zone": "france",
    "titre": "Mistral 5 arrive en deux tailles, Nano et Flash",
    "resume": "Mistral publie les deux premiers modèles de sa nouvelle génération, en version d’essai. Ils sont téléchargeables, ce qui permet à une organisation de les installer sur ses propres serveurs.",
    "lien": "https://docs.mistral.ai/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
@@ -81,6 +92,7 @@
   {
    "date": "2026-12-16",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude prépare plus vite les présentations PowerPoint",
    "resume": "Dans PowerPoint, Claude construit maintenant plusieurs diapositives à la fois. Il part du modèle de l’organisation et en respecte la mise en forme.",
    "lien": "https://claude.com/changelog/claude-for-powerpoint-parallel-slides"
@@ -88,6 +100,7 @@
   {
    "date": "2026-12-16",
    "editeur": "Claude",
+   "zone": "france",
    "titre": "Claude relit les corrections d’un document Word",
    "resume": "Claude répond aux modifications proposées par une autre partie, par exemple sur un contrat. Ses propres corrections sont réunies en une liste, et l’on accepte ou refuse chacune d’elles.",
    "lien": "https://claude.com/changelog/claude-for-word-redlining"
@@ -95,20 +108,23 @@
   {
    "date": "2026-12-15",
    "editeur": "Gemini",
+   "zone": "ailleurs",
    "titre": "Gemini peut agir sur un Mac, sans abonnement",
-   "resume": "Gemini remplit des formulaires ou compare des devis dans les applications choisies par l’utilisateur. Cette fonction était jusqu’ici réservée aux forfaits payants.",
+   "resume": "Gemini remplit des formulaires ou compare des devis dans les applications choisies par l’utilisateur. L’accès sans abonnement est ouvert, en anglais, aux États-Unis, en Inde, au Japon et en Corée.",
    "lien": "https://gemini.google/fr/release-notes/"
   },
   {
    "date": "2026-12-15",
    "editeur": "Gemini",
+   "zone": "france",
    "titre": "Gemini transforme des notes en documents finis",
-   "resume": "Dans l’application pour Mac, Gemini part d’un dossier, de notes ou de PDF pour produire un document Word, une présentation ou un tableau que l’on peut ensuite modifier.",
+   "resume": "Dans l’application pour Mac, Gemini produit un document Word, une présentation ou un tableau que l’on peut ensuite modifier. En Europe, il ne peut pas encore partir d’un dossier de l’ordinateur.",
    "lien": "https://gemini.google/fr/release-notes/"
   },
   {
    "date": "2026-12-14",
    "editeur": "ChatGPT",
+   "zone": "france",
    "titre": "ChatGPT réunit la discussion et le travail",
    "resume": "Les onglets « Chat » et « Work » disparaissent. Une même conversation permet de poser une question rapide, puis de créer un fichier ou d’agir sur un site web.",
    "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
@@ -116,6 +132,7 @@
   {
    "date": "2026-12-14",
    "editeur": "DeepSeek",
+   "zone": "france",
    "titre": "DeepSeek met à jour son modèle rapide",
    "resume": "La nouvelle version de DeepSeek V4.1 Flash sait mieux utiliser un ordinateur pour mener de longues tâches. Son prix ne change pas.",
    "lien": "https://api-docs.deepseek.com/updates#date-2026-12-14"
@@ -123,6 +140,7 @@
   {
    "date": "2026-12-11",
    "editeur": "ChatGPT",
+   "zone": "france",
    "titre": "GPT-6.3 Astra arrive dans ChatGPT",
    "resume": "OpenAI annonce des progrès en programmation, en création visuelle et en analyse. Le modèle peut par exemple comparer deux rapports et expliquer en quoi leurs preuves diffèrent.",
    "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
@@ -130,6 +148,7 @@
   {
    "date": "2026-12-03",
    "editeur": "Mistral",
+   "zone": "france",
    "titre": "Mistral crée des présentations PowerPoint",
    "resume": "Vibe Slides part d’un rapport, d’un tableau ou d’un modèle de l’organisation pour construire les diapositives. L’outil signale les chiffres dont il ne trouve pas la source.",
    "lien": "https://docs.mistral.ai/resources/release-notes/vibe-slides-public-preview"
@@ -137,6 +156,7 @@
   {
    "date": "2026-12-02",
    "editeur": "Mistral",
+   "zone": "france",
    "titre": "Mistral marque les contenus produits par son IA",
    "resume": "Les textes, images et sons créés avec Mistral portent désormais une marque lisible par une machine. Cela aide à respecter les obligations de transparence du règlement européen sur l’IA.",
    "lien": "https://docs.mistral.ai/resources/release-notes/2026-12-02-output-marking-and-content-credentials"
@@ -144,6 +164,7 @@
   {
    "date": "2026-12-02",
    "editeur": "ChatGPT",
+   "zone": "france",
    "titre": "L’assistant permanent de ChatGPT s’étend en Europe",
    "resume": "« Dot » continue de travailler entre deux conversations, par exemple pour signaler un conflit d’agenda. Les abonnés Pro de l’Espace économique européen y ont maintenant accès.",
    "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"

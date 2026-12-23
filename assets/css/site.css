@@ -122,7 +122,13 @@ p, li, dd { text-wrap: pretty; }
 .nouveautes-jour h3:focus { outline: none; }
 .nouveautes-jour ul { list-style: none; }
 .nouveautes-jour li { padding: 16px 0 18px; border-top: 1.5px solid var(--filet); }
+.nouveautes-tete { display: flex; align-items: center; gap: 9px; }
 .nouveautes-editeur { font-size: 15px; color: var(--accent); }
+.nouveautes-legende { list-style: none; margin-top: 14px; font-size: 15px; }
+.nouveautes-legende li { display: flex; align-items: center; gap: 9px; }
+.drapeau { flex: none; width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(10, 40, 47, .18); background: center / 100% 100% no-repeat; }
+.drapeau-france { background-image: linear-gradient(90deg, #000091 33.33%, #fff 33.33% 66.66%, #e1000f 66.66%); }
+.drapeau-ailleurs { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 14'%3E%3Cpath fill='%23fff' d='M0 0h21v14H0z'/%3E%3Cpath stroke='%23b22234' stroke-width='2' d='M0 1h21M0 5h21M0 9h21M0 13h21'/%3E%3Cpath fill='%233c3b6e' d='M0 0h10v8H0z'/%3E%3Cpath stroke='%23fff' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='0 2.7' d='M2.3 2.2h6M2.3 5.8h6'/%3E%3C/svg%3E"); }
 .nouveautes-nom { font-weight: 600; font-size: 18px; line-height: 1.35; margin: 2px 0 6px; text-wrap: balance; }
 .nouveautes-corps > * { flex: none; }
 .nouveautes-plus { margin-top: 26px; align-self: flex-start; }
