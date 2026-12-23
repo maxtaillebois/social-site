@@ -1,6 +1,7 @@
 /* Site Social. Le panneau « Nouveautés » : les annonces des éditeurs d'IA, rangées par jour.
    Il s'ouvre sur les annonces du jour ou, s'il n'y en a pas, sur le dernier jour qui en compte ;
    « Charger plus » remonte les jours précédents.
+   En bas, la scène « rotative » de bonshommes.js : ce script crée sa toile, il doit donc être chargé avant.
    Les données viennent de nouveautes/annonces.json, mis à jour matin et soir par une tâche planifiée. */
 (() => {
   const bouton = document.querySelector('.ouvre-nouveautes');
@@ -21,7 +22,12 @@
   const chapo = el('p', 'nouveautes-chapo', 'Nous suivons chaque jour les annonces des principaux modèles d’IA.');
   const liste = el('div'), plus = el('button', 'bouton nouveautes-plus', 'Charger plus'), note = el('p', 'petit nouveautes-note');
   plus.type = 'button'; plus.hidden = true;
-  corps.append(chapo, liste, plus, note);
+  const scene = el('div', 'perche milieu nouveautes-scene'), toile = el('canvas', 'scene-pixels');
+  toile.dataset.scene = 'rotative'; toile.dataset.large = ''; toile.width = 200; toile.height = 111;
+  toile.setAttribute('role', 'img');
+  toile.setAttribute('aria-label', 'Maxime tourne la manivelle d’une rotative. Un journal en sort, Adrien le brandit puis le range dans sa besace.');
+  scene.append(toile);
+  corps.append(chapo, liste, plus, note, scene);
   panneau.append(haut, corps);
   document.body.append(panneau);
 
@@ -67,10 +73,12 @@
       if (duJour.length) liste.replaceChildren(jour(aujourdhui, duJour, aujourdhui));
       else liste.replaceChildren(...reste.splice(0, 1).map(([iso, l]) => jour(iso, l)));   // rien aujourd'hui : le dernier jour avec annonces
       plus.hidden = !reste.length;
+      toile.dispatchEvent(new CustomEvent('titres', { detail: [...new Set([...liste.querySelectorAll('.nouveautes-editeur')].map(x => x.textContent))] }));
       const quand = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(maj));
       note.textContent = `Dernier relevé : ${quand}. Les résumés sont rédigés par une IA à partir des annonces officielles.`;
     } catch (e) {
       plus.hidden = true;
+      toile.dispatchEvent(new CustomEvent('titres', { detail: [] }));   // la une affiche alors « Social »
       liste.replaceChildren(el('p', '', 'Les nouveautés ne se chargent pas. Réessayez dans un instant.'));
     }
   };
@@ -82,6 +90,7 @@
   panneau.addEventListener('close', () => document.documentElement.classList.remove('fige'));
   plus.addEventListener('click', () => {
     const s = suivants();
+    toile.dispatchEvent(new Event('etape'));
     if (s) { const h = s.querySelector('h3'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
   });
 })();

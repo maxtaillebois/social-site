@@ -115,7 +115,7 @@ p, li, dd { text-wrap: pretty; }
 .nouveautes-haut { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px clamp(20px, 5vw, 34px) 18px; border-bottom: 1.5px solid var(--filet); }
 .nouveautes-haut h2 { font-size: 34px; }
 .nouveautes-fermer { font: inherit; font-size: 16px; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 8px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.nouveautes-corps { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 22px clamp(20px, 5vw, 34px) 34px; font-size: 17px; line-height: 1.5; }
+.nouveautes-corps { flex: 1; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 22px clamp(20px, 5vw, 34px) 0; font-size: 17px; line-height: 1.5; }
 .nouveautes-corps:focus { outline: none; }
 .nouveautes-jour { margin-top: 30px; }
 .nouveautes-jour h3 { font-size: 23px; margin-bottom: 12px; }
@@ -124,9 +124,11 @@ p, li, dd { text-wrap: pretty; }
 .nouveautes-jour li { padding: 16px 0 18px; border-top: 1.5px solid var(--filet); }
 .nouveautes-editeur { font-size: 15px; color: var(--accent); }
 .nouveautes-nom { font-weight: 600; font-size: 18px; line-height: 1.35; margin: 2px 0 6px; text-wrap: balance; }
-.nouveautes-plus { margin-top: 26px; }
+.nouveautes-corps > * { flex: none; }
+.nouveautes-plus { margin-top: 26px; align-self: flex-start; }
 .nouveautes-plus[hidden] { display: none; }
 .nouveautes-note { margin-top: 26px; }
+.nouveautes-scene { margin-top: auto; padding-top: 40px; }   /* les pieds sur le bord bas du panneau, même si la liste est courte */
 .bascule i { width: 34px; height: 18px; border-radius: 9px; border: 1.5px solid currentColor; position: relative; flex: none; }
 .bascule i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: currentColor; transition: transform .3s var(--douce), background .3s; }
 .bascule[aria-pressed="true"] i::after { transform: translateX(16px); background: var(--orange); }

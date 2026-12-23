@@ -519,6 +519,65 @@
       if (chezM) tient(ax + 1, ay); if (chezA) tient(bx - 1, by);
       if (litM > .5) feuille(50, 66); if (litA > .5) feuille(150, 66);
     },
+    /* Nouveautés : la rotative. Maxime tourne la manivelle, le journal sort, Adrien le brandit puis le range dans sa besace.
+       Le titre de une est l'éditeur d'une annonce affichée (e.mot : noms séparés par « & »). « Charger plus » accélère tout (e.r). */
+    rotative(e) {
+      const D = 15, X = R(L / 2 - 103), u = e.anime ? e.t + e.r / 65 : 7, t = u % D, A = u * .9;
+      const noms = e.mot.split('&').filter(Boolean), nom = (noms[Math.floor(u / D) % noms.length] || 'SOCIAL').slice(0, 9);
+      const py = 72, CUIR = '#9a5230', CUIR2 = '#6f371d';
+      const texte = (x, y, l) => pt(x, y, l, 1, GRIS2);
+      /* bâti */
+      objet(() => { pt(X + 70, 101, 74, 9, CANARD); pt(X + 70, 101, 74, 1, CANARD2); pt(X + 72, 22, 6, 80, CANARD); pt(X + 124, 22, 6, 80, CANARD); pt(X + 72, 22, 1, 80, CANARD2); pt(X + 124, 22, 1, 80, CANARD2); pt(X + 69, 19, 64, 5, CANARD); pt(X + 69, 19, 64, 1, CANARD2); });
+      objet(() => { pt(X + 77, 37, 12, 3, GRIS2); pt(X + 111, 46, 14, 3, GRIS2); pt(X + 111, 71, 14, 3, GRIS2); });   // axes
+      /* bobine, puis la bande de papier : blanche avant les cylindres, imprimée après */
+      objet(() => { pt(X + 98, 37, 3, 24, PAPIER); pt(X + 98, 58, 36, 3, PAPIER); });
+      const file = (u * 9) % 6;
+      objet(() => { for (let x = 112 + file; x < 132; x += 6) pt(X + x, 59, 3, 1, NOIR); }, null);
+      objet(() => { const x = X + 88, y = 38; disque(x, y, 12, PAPIER); cercle(x, y, 9, '#d9d2bd'); cercle(x, y, 6, '#d9d2bd'); disque(x, y, 3, BOIS2); for (const k of [0, 3.1416]) pt(x + Math.cos(A + k) * 7, y + Math.sin(A + k) * 7, 2, 2, GRIS); });
+      /* les deux cylindres */
+      for (const [y, c1, c2, s] of [[47, ORANGE, OR2, 1], [72, CANARD2, CANARD, -1]]) objet(() => {
+        const x = X + 111; disque(x, y, 10, c1); cercle(x, y, 9, c2); for (let k = 0; k < 6; k++) { const b = s * A * 1.4 + k * 1.0472; pt(x + Math.cos(b) * 6 - 1, y + Math.sin(b) * 6 - 1, 2, 2, c2); } disque(x, y, 2, NOIR);
+      });
+      /* plieuse et table de sortie */
+      objet(() => { pt(X + 132, 52, 14, 20, ORANGE); pt(X + 132, 52, 14, 2, '#f6cd8b'); pt(X + 135, 58, 8, 5, OR2); pt(X + 142, 68, 4, 4, NOIR); });
+      objet(() => { pt(X + 148, 87, 26, 3, BOIS3); pt(X + 148, 89, 26, 1, BOIS2); pt(X + 151, 90, 3, 20, BOIS2); pt(X + 168, 90, 3, 20, BOIS2); });
+      /* engrenages et manivelle */
+      roue(X + 75, py, 10, 8, -A * 1.25 + .2, CANARD2, CANARD); roue(X + 47, py, 13, 10, A, ORANGE, OR2);
+      objet(() => { pt(X + 44, py + 16, 6, 22, BOIS2); pt(X + 39, 107, 16, 3, BOIS); });
+      const mx = X + 47 + Math.cos(A) * 8, my = py + Math.sin(A) * 8;
+      objet(() => { ligne(X + 47, py, mx, my, 3, GRIS); disque(X + 47, py, 2, GRIS2); pt(mx - 2, my - 2, 5, 5, BOIS); });
+      const fier = t > 5.4 && t < 9.4;
+      bonhomme('max', X + 24, { f: 1, main: [mx, my], main2: [mx - 1, my - 2], penche: 2 + Math.cos(A) * 2, pieds: [[-7, 0], [6, 0]], clin: clin(e.t, 0), tete: [0, fier ? -1 : 0] });
+      /* le journal plié glisse sur la table */
+      const plie = (x, y) => objet(() => { pt(x - 9, y - 5, 18, 5, PAPIER); pt(x - 7, y - 4, 10, 1, NOIR); texte(x - 7, y - 2, 13); });
+      const sort = phase(t, 1.2, 2.8);
+      if (t > 1.2 && t < 4) plie(X + mix(150, 162, sort), mix(75, 87, sort));
+      /* Adrien : tend la main, lève le journal, l'agite, le range */
+      const prend = phase(t, 2.8, 4), leve = phase(t, 4, 5.4), range = phase(t, 9.6, 11.2), repos = phase(t, 11.4, 12.4);
+      const agite = e.anime && fier ? Math.sin((t - 5.4) * 3.1) * phase(t, 5.4, 6) * (1 - phase(t, 8.8, 9.4)) : 0;
+      const P = [[182, 89], [170, 83], [172, 54], [197, 83], [182, 89]];
+      let hx = P[0][0], hy = P[0][1];
+      [prend, leve, range, repos].forEach((v, i) => { hx = mix(hx, P[i + 1][0], i === 2 ? v * v * v : v); hy = mix(hy, P[i + 1][1], v); });
+      hx += X + agite * 1.5; hy += agite;
+      const ax = X + 190, crie = fier && Math.sin((t - 5.4) * 6.2) > -.2;
+      bonhomme('adr', ax, { f: -1, main2: [hx, hy], main: [ax + 9, 88], penche: -3 * prend * (1 - leve), clin: clin(e.t, 2), tete: [0, crie ? -1 : 0] });
+      /* le journal en main : plié, puis ouvert */
+      if (t >= 4 && t <= 11.2) {
+        const v = phase(t, 4.5, 5.4) * (1 - phase(t, 9.6, 10.5)), l = R(mix(18, 38, v)), h = R(mix(6, 30, v)), x = R(hx + mix(3 - l, -l / 2, range ** 3)), y = R(hy + 2 - h);
+        objet(() => {
+          pt(x, y, l, h, PAPIER);
+          if (v < .95) { pt(x + 2, y + 1, l - 6, 1, NOIR); return; }
+          const z = nom.length * 4 - 1; [...nom].forEach((k, i) => lettre(k, x + R((l - z) / 2) + i * 4, y + 3, NOIR));
+          pt(x + 2, y + 10, l - 4, 1, NOIR); pt(x + 3, y + 13, 14, 10, CLAIR); disque(x + 10, y + 18, 3, ORANGE);
+          for (let k = 0; k < 6; k++) texte(x + 20, y + 13 + k * 2, k % 3 === 2 ? 9 : 15);
+          texte(x + 3, y + 25, 14); texte(x + 3, y + 27, 10); texte(x + 20, y + 25, 15); texte(x + 20, y + 27, 11);
+        });
+        if (range < .6) objet(() => pt(hx - 1, hy - 1, 4, 4, '#e9ab87'));
+      }
+      /* besace */
+      if (t > 11.2 || t < 2.8) objet(() => { pt(ax + 3, 82, 9, 4, PAPIER); texte(ax + 4, 84, 6); });
+      objet(() => { ligne(ax - 5, 70, ax + 6, 88, 2, CUIR2); pt(ax + 1, 86, 14, 11, CUIR); pt(ax + 1, 86, 14, 4, CUIR2); pt(ax + 7, 89, 2, 3, ORANGE); });
+    },
     /* Mentions légales : la plume et le tampon. */
     scribes(e) {
       const v = (e.t * .7) % 1, tape = e.anime ? doux(borne(Math.sin(v * 6.283) * 1.6)) : 0, ecrit = e.anime ? Math.sin(e.t * 6) * 3 : 0;
@@ -560,7 +619,7 @@
 
   const tailler = () => scenes.forEach(s => {
     const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
-    if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e), LMAX); if (s.k.width !== s.L * D) s.k.width = s.L * D; }
+    if ('large' in s.k.dataset) { s.L = Math.min(Math.floor(s.k.parentElement.clientWidth / e) || 200, LMAX); if (s.k.width !== s.L * D) s.k.width = s.L * D; }
     s.k.style.width = s.L * e + 'px'; s.k.style.height = H * e + 'px';
   });
   const avance = s => { const b = s.k.getBoundingClientRect(); s.p = borne((innerHeight - b.top) / (innerHeight + b.height)); };
@@ -620,6 +679,13 @@
 
   /* Accueil : ouvrir un volet accélère la grande horloge */
   scenes.filter(s => s.nom === 'rouages').forEach(s => s.k.addEventListener('etape', () => { s.elan = 260; }));
+
+  /* Nouveautés : la une porte le nom des éditeurs affichés ; « Charger plus » accélère la rotative */
+  scenes.filter(s => s.nom === 'rotative').forEach(s => {
+    s.t = 0;
+    s.k.addEventListener('titres', ev => { s.mot = ev.detail.map(x => plombs(x).replace(/&/g, '')).join('&'); s.t = 0; s.r = s.cible = 0; tailler(); peindre(s); });
+    s.k.addEventListener('etape', () => { s.elan = 260; });
+  });
 
   /* Contact : ce que l'on tape est composé en plomb (rien ne quitte la page) */
   const presse = scenes.find(s => s.nom === 'imprimerie');
