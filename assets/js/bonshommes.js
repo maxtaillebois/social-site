@@ -197,15 +197,9 @@
   });
   const parquet = () => {};                          // le sol, c'est la page : un filet ou le bord d'un bloc
   const vapeur = (x, y, t, teinte = GRIS) => { g.fillStyle = teinte; for (let k = 0; k < 3; k++) { const v = (t * .5 + k / 3) % 1; if (v < .85) g.fillRect(R(x + Math.sin(v * 6 + k) * 2), R(y - v * 14), v < .5 ? 2 : 1, 2); } };
-  const casque = (hx, hy, f) => { pt(hx + (f > 0 ? 2 : 1), hy + 1, 17, 5, ORANGE); pt(hx + 5, hy - 1, 11, 3, ORANGE); pt(hx + (f > 0 ? 3 : 0), hy + 6, 18, 2, OR2); pt(hx + 9, hy - 2, 3, 7, '#ffc46b'); };
   const lunettes = (hx, hy, f) => { for (const d of f > 0 ? [7, 14] : [2, 9]) { pt(hx + d - 1, hy + 10, 5, 1, NOIR); pt(hx + d - 1, hy + 13, 5, 1, NOIR); pt(hx + d - 2, hy + 11, 1, 2, NOIR); pt(hx + d + 3, hy + 11, 1, 2, NOIR); } };
 
   /* les mêmes accessoires sur les visages fins : u(colonne, rang, longueur, teinte) */
-  casque.fin = (u, lg) => {
-    const dome = [[8, 17], [5, 23], [3, 27], [2, 29], [1, 31], [1, 31], [0, 32], [0, 32], [0, 32], [0, 32], [0, 32]];
-    dome.forEach(([a, n], j) => { u(a, j - 2, n, j > 8 ? '#dd9330' : ORANGE); u(14, j - 2, 5, '#ffc46b'); });
-    for (const j of [9, 10]) u(-1, j, lg + 5, OR2);
-  };
   lunettes.fin = (u, lg, yeux) => {
     yeux.forEach(([j, a, b]) => { u(a - 2, j - 2, b - a + 5, NOIR); u(a - 2, j + 3, b - a + 5, NOIR); for (let k = -1; k < 3; k++) { u(a - 2, j + k, 1, NOIR); u(b + 2, j + k, 1, NOIR); } });
     u(yeux[0][2] + 2, yeux[0][0], yeux[1][1] - yeux[0][2] - 4, NOIR); u(5, yeux[0][0], yeux[0][1] - 7, NOIR);
@@ -485,17 +479,27 @@
       if (!fini) objet(() => { ligne(main[0], main[1], px + 3, py + 1, 1, BOIS); pt(px + 1, py, 3, 2, ORANGE); });
       bonhomme('max', 34, { f: 1, main: [40, 88], main2: [48, 88], pieds: [[-5, 0], [7, 0]], clin: clin(e.t, 0), tete: [0, Math.sin(e.t * 1.5) * .6] });
     },
-    /* Accessibilité : on pose la rampe à côté des marches. */
-    rampe(e) {
-      const u = doux(borne((e.p - .2) / .35)), a = mix(-1.35, -.37, u), x0 = 72, l = 84;
-      objet(() => { for (let k = 0; k < 4; k++) { pt(136 + k * 13, 99 - k * 9, 59 - k * 13, 11 + k * 9, k % 2 ? '#97a2a5' : GRIS); pt(136 + k * 13, 99 - k * 9, 59 - k * 13, 2, '#d5d9da'); } });
-      parquet(4, 196);
-      const x1 = x0 + Math.cos(a) * l, y1 = SOL - 2 + Math.sin(a) * l;
-      objet(() => { ligne(x0, SOL - 3, x1, y1 - 1, 5, ORANGE); ligne(x0, SOL - 5, x1, y1 - 3, 1, '#ffc46b'); });
-      const h = u < 1 ? .34 : .2, mx = x0 + Math.cos(a) * l * h, my = SOL - 3 + Math.sin(a) * l * h;
-      bonhomme('max', mx - 16, { f: 1, main: [mx, my], main2: [mx + 5, my - 4], hanche: u > .8 ? 19 : 24, pieds: [[-8, 0], [6, 0]], chapeau: casque, clin: clin(e.t, 0), penche: 3 });
-      bonhomme('adr', 28, { f: 1, main: [40, 72 - (u >= 1 && e.anime ? Math.abs(Math.sin(e.t * 5)) * 3 : 0)], main2: [44, 76], chapeau: casque, clin: clin(e.t, 2) });
-      objet(() => { pt(38, 66, 14, 10, PAPIER); pt(40, 69, 8, 1, CANARD); pt(40, 72, 6, 1, CANARD); }, NOIR);
+    /* Accessibilité : le pneumatique. La capsule file dans le tube, de Maxime à Adrien, puis revient. */
+    pneumatique(e) {
+      const D = 17, t = e.anime ? e.t % D : 4.3, xa = 58, xb = 142, yh = 20, yb = 76, LT = 2 * (yb - yh) + xb - xa;
+      const pose = phase(t, .8, 1.7), va = borne((t - 2) / 3.4), prendA = phase(t, 5.6, 6.4), litA = phase(t, 6.4, 7) - phase(t, 8.4, 9), rendA = phase(t, 9, 9.8), re = borne((t - 10.1) / 3.4), prendM = phase(t, 13.7, 14.5), litM = phase(t, 14.5, 15.1) - phase(t, 16.4, 17);
+      const chemin = v => { const d = v * LT; return d < yb - yh ? [xa, yb - d, 0] : d < yb - yh + xb - xa ? [xa + d - (yb - yh), yh, 1] : [xb, yh + d - (yb - yh) - (xb - xa), 0]; };
+      const chezM = t < 1.7 || t > 13.7, chezA = t > 5.6 && t < 9.8, km = t < 1.7 ? pose : 1 - prendM, ka = t < 9 ? 1 - prendA : rendA;
+      const mm = chezM ? [mix(47, 52, km), mix(84, 77, km)] : [43, 88], ma = chezA ? [mix(153, 148, ka), mix(84, 77, ka)] : [157, 88];
+      objet(() => { pt(xa, yh - 5, xb - xa, 11, '#a9cdd4'); for (const x of [xa, xb]) { pt(x - 5, yh, 11, yb - yh - 6, '#a9cdd4'); disque(x, yh, 5, '#a9cdd4'); } pt(xa, yh - 3, xb - xa, 2, BLANC); for (const x of [xa, xb]) pt(x - 3, yh + 2, 2, yb - yh - 10, BLANC); });
+      if (!chezM && !chezA) {
+        const v = t < 5.6 ? va : 1 - re, [x, y, h] = chemin(v);
+        g.fillStyle = BLANC; if (v > 0 && v < 1) for (let k = 1; k < 4; k++) { const [q, z] = chemin(borne(v - (t < 5.6 ? 1 : -1) * (.03 + k * .025))); g.fillRect(R(q), R(z), 2, 2); }
+        objet(() => { if (h) { pt(x - 6, y - 3, 13, 7, ORANGE); pt(x - 6, y - 3, 2, 7, OR2); pt(x + 5, y - 3, 2, 7, OR2); } else { pt(x - 3, y - 6, 7, 13, ORANGE); pt(x - 3, y - 6, 7, 2, OR2); pt(x - 3, y + 5, 7, 2, OR2); } });
+      }
+      for (const x of [xa + 14, 100, xb - 14]) objet(() => { pt(x - 1, yh - 7, 3, 15, OR2); });
+      for (const x of [xa, xb]) objet(() => { pt(x - 7, yb - 8, 15, 4, ORANGE); pt(x - 7, yb + 8, 15, 26, CANARD); pt(x - 8, yb + 7, 17, 3, ORANGE); pt(x - 4, yb + 15, 9, 9, PAPIER); ligne(x, yb + 19, x + (t % .4 > .2 && !chezM && !chezA ? 2 : -2), yb + 17, 1, NOIR); pt(x - 8, 107, 17, 3, CANARD2); });
+      const feuille = (x, y) => objet(() => { pt(x - 6, y - 12, 13, 14, PAPIER); for (let k = 0; k < 4; k++) pt(x - 4, y - 10 + k * 3, k === 3 ? 5 : 9, 1, CANARD); });
+      const tient = (x, y) => objet(() => { pt(x - 3, y - 7, 7, 12, ORANGE); pt(x - 3, y - 7, 7, 2, OR2); pt(x - 3, y + 4, 7, 2, OR2); });
+      const [ax, ay] = bonhomme('max', 30, { f: 1, main: mm, main2: [mix(38, 48, litM), mix(89, 68, litM)], penche: chezM ? km * 2 : 0, clin: clin(e.t, 0) });
+      const [bx, by] = bonhomme('adr', 170, { f: -1, main: ma, main2: [mix(162, 152, litA), mix(89, 68, litA)], penche: chezA ? -ka * 2 : 0, clin: clin(e.t, 2) });
+      if (chezM) tient(ax + 1, ay); if (chezA) tient(bx - 1, by);
+      if (litM > .5) feuille(50, 66); if (litA > .5) feuille(150, 66);
     },
     /* Mentions légales : la plume et le tampon. */
     scribes(e) {
