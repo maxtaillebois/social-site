@@ -1,5 +1,6 @@
 /* Site Social. Le panneau « Nouveautés » : les annonces des éditeurs d'IA, rangées par jour.
-   Il s'ouvre sur les annonces du jour ; « Charger plus » remonte les jours précédents.
+   Il s'ouvre sur les annonces du jour ou, s'il n'y en a pas, sur le dernier jour qui en compte ;
+   « Charger plus » remonte les jours précédents.
    Les données viennent de nouveautes/annonces.json, mis à jour matin et soir par une tâche planifiée. */
 (() => {
   const bouton = document.querySelector('.ouvre-nouveautes');
@@ -17,7 +18,7 @@
   haut.append(titre, fermer);
   const corps = el('div', 'nouveautes-corps');
   corps.tabIndex = -1;
-  const chapo = el('p', 'nouveautes-chapo', 'Nous suivons chaque jour les annonces de Claude, ChatGPT, Gemini, Mistral, DeepSeek, Kimi et GLM.');
+  const chapo = el('p', 'nouveautes-chapo', 'Nous suivons chaque jour les annonces des principaux modèles d’IA.');
   const liste = el('div'), plus = el('button', 'bouton nouveautes-plus', 'Charger plus'), note = el('p', 'petit nouveautes-note');
   plus.type = 'button'; plus.hidden = true;
   corps.append(chapo, liste, plus, note);
@@ -29,7 +30,6 @@
     const s = el('section', 'nouveautes-jour');
     const date = enLettres(iso);
     s.append(el('h3', '', iso === aujourdhui ? `Aujourd’hui, ${date}` : date[0].toUpperCase() + date.slice(1)));
-    if (!annonces.length) { s.append(el('p', '', 'Aucune annonce à signaler pour l’instant.')); return s; }
     const ul = el('ul');
     annonces.forEach(a => {
       const li = el('li'), t = el('p', 'nouveautes-nom');
@@ -64,7 +64,8 @@
       annonces.forEach(a => jours.set(a.date, [...(jours.get(a.date) || []), a]));
       const duJour = [...jours].filter(([j]) => j >= aujourdhui).flatMap(([, l]) => l);
       reste = [...jours].filter(([j]) => j < aujourdhui).sort((a, b) => (a[0] < b[0] ? 1 : -1));
-      liste.replaceChildren(jour(aujourdhui, duJour, aujourdhui));
+      if (duJour.length) liste.replaceChildren(jour(aujourdhui, duJour, aujourdhui));
+      else liste.replaceChildren(...reste.splice(0, 1).map(([iso, l]) => jour(iso, l)));   // rien aujourd'hui : le dernier jour avec annonces
       plus.hidden = !reste.length;
       const quand = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(maj));
       note.textContent = `Dernier relevé : ${quand}. Les résumés sont rédigés par une IA à partir des annonces officielles.`;
