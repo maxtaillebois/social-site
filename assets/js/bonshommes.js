@@ -339,19 +339,37 @@
       /* fiole d'Adrien */
       objet(() => { const x = wx - 3, y = wy - 9; pt(x, y - 4, 4, 7, '#e8f3f5'); for (let j = 0; j < 8; j++) pt(x - j * .7, y + 3 + j, 4 + j * 1.4, 1, j > 2 ? ORANGE : '#e8f3f5'); });
     },
-    /* Contact : l'atelier de composition. Les lettres tapées dans la fiche se posent en plomb. */
+    /* Contact : la machine à composer de Church (1822). Clavier à trois rangs, deux magasins de caractères inclinés,
+       leviers et contrepoids. Chaque lettre frappée monte se poser dans le cartouche. */
     imprimerie(e) {
-      const mot = e.mot, n = Math.min(Math.floor(e.v), mot.length), ph = e.actif ? (e.t * 1.5) % 1 : 0, va = Math.sin(ph * Math.PI);
-      parquet(4, 196);
-      const casse = (x, s) => objet(() => { for (let j = 0; j < 14; j++) pt(x - 17 + s * j * .4, 90 - j, 34, 1, j % 5 === 0 ? BOIS2 : BOIS3); for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) pt(x - 14 + i * 5 + s * j * 2, 87 - j * 5, 3, 2, (i + j) % 3 ? GRIS2 : NOIR); pt(x - 16, 91, 32, 3, BOIS); pt(x - 14, 94, 3, 16, BOIS2); pt(x + 11, 94, 3, 16, BOIS2); pt(x - 14, 101, 28, 2, BOIS2); });
-      const [lx, ly] = bonhomme('max', 30, { f: 1, tenue: 'tablier', main: [mix(48, 60, va), mix(80, 46, va)], main2: [mix(50, 46, va), 82], penche: va * 3, clin: clin(e.t, 0), tete: [0, 0] });
-      bonhomme('adr', 170, { f: -1, tenue: 'tablier', main: [mix(150, 136, 1 - va), mix(82, 50, e.actif ? 1 - va : 0)], main2: [148, 82], clin: clin(e.t, 2) });
-      casse(56, 1); casse(144, -1);
-      /* la forme : une ligne de caractères en plomb */
-      const pas = 9, larg = Math.max(mot.length, 1) * pas, x0 = R(100 - larg / 2);
-      objet(() => { pt(x0 - 4, 18, larg + 7, 20, BOIS2); pt(x0 - 2, 20, larg + 3, 16, NOIR); pt(98, 38, 4, 72, BOIS2); pt(90, 107, 20, 3, BOIS); });
-      objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') { const y = 21; pt(x0 + i * pas, y, 8, 14, i === n - 1 && e.actif ? ORANGE : '#d5dadb'); lettre(mot[i], x0 + 1 + i * pas, y + 2, NOIR, 2); } }, null);
-      if (va > .15 && e.actif) objet(() => { pt(lx + 1, ly - 6, 4, 6, '#d5dadb'); });
+      const mot = e.mot, n = borne(Math.floor(e.v), 0, mot.length), f = borne(e.v - n), ph = e.actif ? e.t * 9 : 0, va = e.actif ? Math.max(0, Math.sin(ph)) : 0, vb = e.actif ? Math.max(0, -Math.sin(ph)) : 0;
+      const NUIT = '#3b2618', PLOMB = '#d5dadb', bal = e.actif ? Math.sin(e.t * 4) * 2 : 0;
+      const pas = 9, larg = Math.max(mot.length * pas, 54), cl = larg + 9, x0 = R(100 - mot.length * pas / 2), c0 = R(100 - cl / 2);
+      /* bâti : traverses, montants, patins */
+      objet(() => { pt(66, 98, 68, 4, BOIS2); pt(60, 27, 80, 6, BOIS); pt(60, 27, 80, 1, BOIS3); for (const x of [62, 131]) { pt(x, 33, 7, 72, BOIS2); pt(x, 33, 2, 72, BOIS); } });
+      for (const x of [65, 134]) objet(() => { pt(x - 6, 101, 13, 3, BOIS); pt(x - 11, 104, 23, 6, BOIS2); pt(x - 11, 104, 23, 1, BOIS3); });
+      /* contrepoids */
+      objet(() => { pt(91, 88, 18, 8, GRIS2); pt(100 + bal * .3, 96, 1, 6, BOIS3); pt(98 + bal * .5, 100, 6, 7, NOIR); pt(99 + bal * .5, 101, 1, 5, GRIS2); });
+      /* les deux magasins, leurs rainures et le plomb qui baisse */
+      for (const [x, g0] of [[72, 0], [101, 5]]) objet(() => {
+        for (let j = 0; j < 46; j++) { const d = R(j * .06); pt(x + d, 36 + j, 25, 1, PAPIER); pt(x + d, 36 + j, 1, 1, BOIS); pt(x + d + 24, 36 + j, 1, 1, BOIS); for (let k = 0; k < 7; k++) pt(x + d + 3 + k * 3, 36 + j, 1, 1, j > 9 + ((k + g0) * 5) % 9 + R(n * .4) ? NOIR : '#cbbf9f'); }
+      });
+      /* coulisse, leviers et couloir courbe */
+      objet(() => { pt(69, 60, 62, 4, BOIS); pt(69, 60, 62, 1, BOIS3); });
+      objet(() => { ligne(84, 33, 78 + bal, 60, 2, GRIS2); ligne(116, 33, 122 + bal, 60, 2, GRIS2); disque(84, 33, 2, ORANGE); disque(116, 33, 2, ORANGE); });
+      objet(() => { for (let k = 0; k <= 12; k++) { const v = k / 12 * 1.571; pt(94 + Math.sin(v) * 14, 76 - Math.cos(v) * 0 - (1 - Math.cos(v)) * 13, 4, 3, ORANGE); } });
+      if (e.actif) objet(() => { const v = (e.t * 3 % 1) * 1.571; pt(94 + Math.cos(v) * 14, 76 - (1 - Math.sin(v)) * 13, 3, 3, BLANC); });
+      /* clavier à trois rangs */
+      objet(() => { for (let r = 0; r < 3; r++) { pt(74 - r * 2, 81 + r * 4, 52 + r * 4, 4, r % 2 ? BOIS : BOIS2); } pt(68, 92, 64, 2, BOIS3); });
+      objet(() => { for (let r = 0; r < 3; r++) for (let k = 0; k < 13 + r; k++) { const bas = e.actif && (k * 7 + r * 5 + Math.floor(e.t * 7)) % 11 === 0 ? 1 : 0; pt(76 - r * 2 + k * 3.85, 79 + r * 4 + bas, 2, 2, bas ? ORANGE : BLANC); } }, null);
+      /* le cartouche, posé sur la traverse */
+      objet(() => { for (const x of [84, 113]) pt(x, 22, 3, 6, OR2); });
+      objet(() => { pt(c0 + 2, 1, cl - 4, 22, ORANGE); pt(c0, 3, cl, 18, ORANGE); pt(c0 + 2, 1, cl - 4, 1, '#ffc46b'); pt(c0 - 3, 9, 3, 6, OR2); pt(c0 + cl, 9, 3, 6, OR2); pt(c0 + 2, 3, cl - 4, 18, NUIT); for (const [x, y] of [[2, 3], [cl - 4, 3], [2, 19], [cl - 4, 19]]) pt(c0 + x, y, 2, 2, ORANGE); });
+      const plomb = (i, y, t) => { pt(x0 + i * pas, y, 8, 14, t); lettre(mot[i], x0 + 1 + i * pas, y + 2, NOIR, 2); };
+      objet(() => { for (let i = 0; i < n; i++) if (mot[i] !== ' ') plomb(i, 5, PLOMB); }, null);
+      if (n < mot.length && e.v > 0 && mot[n] !== ' ') objet(() => plomb(n, mix(30, 5, doux(f)), ORANGE));
+      bonhomme('max', 49, { f: 1, tenue: 'tablier', penche: 3, main: [70, 83 - va * 5], main2: [77, 80 - vb * 5], pieds: [[-6, 0], [4, 0]], clin: clin(e.t, 0), tete: [0, 0] });
+      bonhomme('adr', 151, { f: -1, tenue: 'tablier', penche: -3, main: [130, 83 - vb * 5], main2: [123, 80 - va * 5], pieds: [[-6, 0], [4, 0]], clin: clin(e.t, 2) });
     },
     /* Équipe, Maxime : il allume un iMac G3. L'écran l'éclaire, et la coque change de couleur à chaque tour. */
     ordinateur(e) {
@@ -538,6 +556,7 @@
     return { k, fonce: !k.closest('.clair'), L: 200, sens: 1, nom: k.dataset.scene, x: k.getContext('2d'), vu: false, t: Math.random() * 3, r: 0, cible: 0, q: 0, v: 0, n, p: 0, mot: plombs(k.dataset.mot || ''), touche: -9 };
   });
   if (!scenes.length) return;
+  scenes.forEach(s => { if (s.nom === 'imprimerie') s.v = -2.5; });   // une seconde d'attente avant la première lettre
 
   const tailler = () => scenes.forEach(s => {
     const dpr = devicePixelRatio || 1, e = Math.max(Math.round(TAILLE * dpr), 1) / dpr;
@@ -576,7 +595,7 @@
       if (!s.vu) return;
       if (s.elan > 0) { s.elan -= 9; s.cible += 9; }
       s.t += d; s.cible += dy; if (dy) s.sens = dy > 0 ? 1 : -1; s.r += (s.cible - s.r) * .28; avance(s); suivre(s, dy);
-      if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 4);
+      if (s.nom === 'imprimerie') s.v = Math.min(s.mot.length, s.v + d * 2.6);
       if (s.nom === 'peintres') s.v = Math.min(100, s.v + d * 9 + Math.abs(dy) * .02);
       peindre(s);
     });
