@@ -1,5 +1,21 @@
 {
- "pannes": {},
+ "pannes": {
+  "DeepSeek": {
+   "depuis": "2026-12-23T10:28+01:00",
+   "motif": "page illisible (URLError : <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>)",
+   "signalee": true
+  },
+  "Kimi": {
+   "depuis": "2026-12-23T10:28+01:00",
+   "motif": "page illisible (URLError : <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>)",
+   "signalee": true
+  },
+  "GLM": {
+   "depuis": "2026-12-23T10:28+01:00",
+   "motif": "page illisible (URLError : <urlopen error Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)>)",
+   "signalee": true
+  }
+ },
  "vues": [
   "ChatGPT|2022-12-15|Performance updates to ChatGPT",
   "ChatGPT|2022-12-15|Was this article helpful?",
