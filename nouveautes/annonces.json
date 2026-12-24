@@ -1,6 +1,14 @@
 {
- "maj": "2026-12-23T21:08+01:00",
+ "maj": "2026-12-24T07:09+01:00",
  "annonces": [
+  {
+   "date": "2026-12-23",
+   "editeur": "ChatGPT",
+   "zone": "france",
+   "titre": "ChatGPT crée des bruitages, de la musique et des voix",
+   "resume": "On décrit le son voulu, et ChatGPT peut l’ajouter à un projet ou en créer un nouveau. La fonction arrive sur le web et l’ordinateur pour les abonnements payants, avec un niveau de raisonnement élevé.",
+   "lien": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+  },
   {
    "date": "2026-12-22",
    "editeur": "ChatGPT",
