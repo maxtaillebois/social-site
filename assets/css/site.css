@@ -200,11 +200,21 @@ p, li, dd { text-wrap: pretty; }
 .trio > div { grid-row: 2; color: var(--noir); border-radius: 18px; padding: 24px clamp(18px, 2vw, 30px) 30px; background: #e2ebeb; }
 .trio > div:nth-child(2) { background: linear-gradient(90deg, #d3e1e1, #f4d9a6); }
 .trio > div:nth-child(3) { background: #f9e7c6; }
-.trio h4 { font-family: var(--titre); font-weight: 500; font-size: 23px; line-height: 1.15; margin: 0 0 12px; color: var(--canard); }
-.trio > div:nth-child(2) h4 { color: #0b3540; }
-.trio > div:nth-child(3) h4 { color: #85560b; }
+.trio :is(h3, h4) { font-family: var(--titre); font-weight: 500; font-size: 23px; line-height: 1.15; margin: 0 0 12px; color: var(--canard); }
+.trio > div:nth-child(2) :is(h3, h4) { color: #0b3540; }
+.trio > div:nth-child(3) :is(h3, h4) { color: #85560b; }
 .trio p + p { margin-top: 10px; }
 .mesure { margin-top: 28px; }
+/* Missions : un exemple détaillé, puis les autres en deux phrases, titre et texte sur la même ligne */
+.exemple { font-size: clamp(27px, 2.9vw, 43px); margin-bottom: 22px; }
+.exemples { margin-top: clamp(32px, 3.6vw, 54px); border-top: 1.5px solid var(--filet); }
+.exemples > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px clamp(28px, 4vw, 64px); align-items: first baseline; padding: 24px 0; border-bottom: 1.5px solid var(--filet); }
+.exemples h2 { font-size: clamp(25px, 2.5vw, 36px); }
+.exemples p { max-width: 62ch; }
+/* Accompagnement : les deux niveaux, côte à côte */
+.niveaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(32px, 5vw, 72px); }
+.niveaux h2 { font-size: clamp(25px, 2.5vw, 36px); margin-bottom: 14px; }
+@media (max-width: 899px) { .niveaux, .exemples > div { grid-template-columns: minmax(0, 1fr); } }
 .missions { border-top: 1.5px solid var(--filet); }
 .missions details { border-bottom: 1.5px solid var(--filet); }
 .missions summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 22px; align-items: center; gap: 8px 32px; padding: 24px 0; }
@@ -336,6 +346,7 @@ p, li, dd { text-wrap: pretty; }
 .filet + .missions { border-top: 0; }
 .filet + .regles { padding-top: 34px; }
 .tete-page h1 { font-size: clamp(32px, 3.8vw, 56px); }
+@media (min-width: 900px) { .tete-page .mesure-h1 { font-size: clamp(28px, 3.3vw, 50px); } .mesure-h1 span { white-space: nowrap; } }
 .prose { max-width: 70ch; display: flex; flex-direction: column; gap: 18px; }
 .prose h2 { font-size: clamp(24px, 2.4vw, 32px); margin-top: 18px; }
 .prose ul { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
