@@ -310,6 +310,7 @@ p, li, dd { text-wrap: pretty; }
   .js .volet { flex: none; width: calc(100cqw - var(--nb) * var(--bande)); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
   .js .ouvert .volet { opacity: 1; visibility: visible; transition: opacity .45s .25s; }
   .js .etape, .js .tache { padding-left: 14px; }
+  .js .etape { min-height: 400px; align-content: start; }   /* la flèche reste sous le nom vertical le plus long */
   .js .six .ouvrir b { font-size: clamp(36px, 3.6vw, 52px); }
   .js .six .ouvrir span { font-size: 21px; }
   .js .six .ouvrir { padding-bottom: 66px; }
