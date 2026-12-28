@@ -121,7 +121,7 @@
 
   /* ---------- un bonhomme ----------
      q : f sens du regard (1 droite, -1 gauche), hanche (hauteur au-dessus du sol), pieds [[dx,dy],[dx,dy]], main / main2 (absolues),
-         tenue ('labo', 'tablier'), penche (décalage du buste), regard (sens de la tête, sinon f), tete [dx,dy], clin, chapeau */
+         tenue ('labo', 'tablier'), penche (décalage du buste), regard (sens de la tête, sinon f), tete [dx,dy], clin, chapeau, genoux (les deux genoux à terre) */
   const bonhomme = (qui, x, q = {}) => {
     const T = TEINTES[qui], f = q.f || 1, sol = q.sol ?? SOL, hy = sol - (q.hanche ?? 24), pen = q.penche || 0;
     const ex = x + pen, ey = hy - 18, labo = q.tenue === 'labo';
@@ -140,6 +140,7 @@
       ligne(hx, hy, cx, cy, 6, T.bas2); ligne(cx, cy, bx, by, 5, T.bas2);
       if (!loin) { ligne(hx, hy, cx, cy, 4, T.bas); ligne(cx, cy, bx, by, 3, T.bas); }
       const sx = R(f > 0 ? bx - 2 : bx - 5), sy = R(by) - 1, s = d => sx + (f > 0 ? d : 7 - d);
+      if (q.genoux) { const tx = R(f > 0 ? bx - 4 : bx + 1); pt(tx, sy - 4, 3, 7, BLANC); pt(f > 0 ? tx : tx + 2, sy - 4, 1, 7, '#c9d1d4'); pt(tx + 1, sy - 1, 1, 1, T.signe); return; }   // à genoux, le pied est dressé sur sa pointe
       if (qui === 'ced') { pt(sx, sy, 8, 3, '#4b3325'); pt(sx, sy + 2, 8, 1, NOIR); return; }   // souliers
       pt(sx, sy, 8, 3, BLANC); pt(sx, sy + 2, 8, 1, '#c9d1d4');          // baskets blanches, semelle grise
       if (qui === 'max') { pt(s(2), sy, 1, 1, T.signe); pt(s(3), sy + 1, 1, 1, T.signe); pt(s(4), sy, 1, 1, T.signe); }   // un V
@@ -466,20 +467,59 @@
       objet(() => { for (let k = 0; k < 10; k++) pt(mx - 2, 26 + k * 8 - h, 5, 8, k % 2 ? BLANC : ORANGE); pt(mx - 2, 106 - h, 5, 3, NOIR); });
       bonhomme('max', x, { f, main: [mx, 76 - h], main2: [mx, 66 - h], pieds: e.bouge ? marche(x * .2 * f) : [[-5, 0], [5, 0]], clin: clin(e.t, 0) });
     },
-    /* Nos principes : la salle des coffres. */
+    /* Nos principes : la salle des coffres. Adrien tourne le volant, tire la porte, la repousse et la verrouille ;
+       Maxime, à genoux, glisse un dossier dans un carton et le referme. Le défilement fait avancer la scène. */
     coffre(e) {
-      const a = e.r * .012;
+      const D = 16, u = e.t + e.r / 200, t = e.anime ? (u % D + D) % D : 5.8;
+      const ouvre = phase(t, 3.6, 5.6) - phase(t, 9, 11), a = (phase(t, .6, 3.4) - phase(t, 11.2, 14)) * 5;
       parquet(4, 196);
-      objet(() => { pt(76, 26, 74, 84, GRIS2); pt(80, 30, 66, 80, '#97a2a5'); for (let k = 0; k < 6; k++) { pt(77, 34 + k * 13, 2, 2, NOIR); pt(147, 34 + k * 13, 2, 2, NOIR); } });
-      objet(() => { disque(113, 68, 31, CANARD); cercle(113, 68, 28, CANARD2); cercle(113, 68, 27, CANARD2); for (let k = 0; k < 8; k++) disque(113 + Math.cos(k * .785) * 24, 68 + Math.sin(k * .785) * 24, 1, CLAIR); });
-      objet(() => { for (let k = 0; k < 3; k++) { const b = a + k * 1.047; ligne(113 - Math.cos(b) * 15, 68 - Math.sin(b) * 15, 113 + Math.cos(b) * 15, 68 + Math.sin(b) * 15, 3, ORANGE); } cercle(113, 68, 13, ORANGE); cercle(113, 68, 14, OR2); disque(113, 68, 4, OR2); });
-      const m = [113 + Math.cos(a % 1.047 + 2.6) * 14, 68 + Math.sin(a % 1.047 + 2.6) * 14];
-      bonhomme('max', 82, { f: 1, main: [m[0], m[1]], main2: [m[0] + 4, m[1] - 7], penche: 1 + Math.sin(a * 3), clin: clin(e.t, 0), pieds: [[-7, 0], [6, 0]] });
-      const h = Math.sin(e.t * 1.4) * .6;
-      bonhomme('adr', 172, { f: -1, main: [162, 84 + h], main2: [157, 84 + h], clin: clin(e.t, 2) });
-      objet(() => { pt(148, 68 + h, 19, 15, BOIS3); pt(148, 68 + h, 19, 4, BOIS); pt(154, 74 + h, 7, 4, PAPIER); });
-      objet(() => { pt(161, 82 + h, 4, 4, TEINTES.adr.S); }, null);
       objet(() => { pt(14, 60, 34, 50, BOIS); for (let k = 0; k < 3; k++) { pt(17, 64 + k * 15, 28, 12, BOIS3); pt(27, 69 + k * 15, 8, 2, NOIR); } });
+      objet(() => { pt(76, 26, 74, 84, GRIS2); pt(80, 30, 66, 80, '#97a2a5'); for (let k = 0; k < 6; k++) { pt(77, 34 + k * 13, 2, 2, NOIR); pt(147, 34 + k * 13, 2, 2, NOIR); } });
+      /* l'intérieur : trois étagères de boîtes et de classeurs */
+      objet(() => {
+        disque(113, 68, 31, GRIS2); disque(113, 68, 28, '#0b2c34');
+        for (const [y, w] of [[60, 26], [78, 26], [91, 15]]) pt(113 - w, y, 2 * w + 1, 2, GRIS2);
+        for (const [x, y, l, h, t1, t2] of [[99, 49, 13, 11, BOIS3, BOIS], [114, 47, 4, 13, ORANGE, OR2], [119, 47, 4, 13, CANARD2, CANARD], [124, 50, 4, 10, PAPIER, GRIS],
+          [92, 66, 4, 12, CANARD2, CANARD], [97, 66, 4, 12, PAPIER, GRIS], [103, 67, 14, 11, BOIS3, BOIS], [119, 67, 14, 11, BOIS3, BOIS], [103, 83, 9, 8, BOIS3, BOIS], [114, 82, 4, 9, ORANGE, OR2], [119, 82, 4, 9, PAPIER, GRIS]]) {
+          pt(x, y, l, h, t1); pt(x, y, l, 2, t2); if (l > 8) pt(x + R(l / 2) - 2, y + 5, 5, 2, PAPIER);
+        }
+      });
+      /* la porte pivote sur son bord gauche : k est sa largeur apparente, s son épaisseur visible */
+      const k = Math.cos(ouvre * 1.33), s = Math.sin(ouvre * 1.33), px = 82 + 31 * k;
+      const ovale = (x, r, teinte) => { for (let j = -r; j <= r; j++) { const w = Math.floor(Math.sqrt(r * r + r * .6 - j * j) * k); pt(R(x) - w, 68 + j, 2 * w + 1, 1, teinte); } };
+      objet(() => { for (let d = R(6 * s); d > 0; d--) ovale(px + d, 31, d > 4 ? GRIS2 : GRIS); ovale(px, 31, CANARD); ovale(px, 28, CANARD2); ovale(px, 26, CANARD);
+        for (let n = 0; n < 8; n++) { const b = n * .785; if (k > .5) disque(px + Math.cos(b) * 23 * k, 68 + Math.sin(b) * 23, 1, CLAIR); else pt(px + Math.cos(b) * 23 * k, 67 + Math.sin(b) * 23, 1, 3, CLAIR); } });
+      const vx = px - 4 * s, vol = (b, r) => [vx + Math.cos(b) * r * k, 68 + Math.sin(b) * r];
+      objet(() => {
+        if (s > .3) ligne(px, 68, vx, 68, 4, OR2);
+        for (let n = 0; n < 3; n++) { const b = a + n * 1.047; ligne(...vol(b, -15), ...vol(b, 15), 3, ORANGE); }
+        for (let b = 0; b < 6.283; b += .04) { pt(...vol(b, 14), 1, 1, OR2); pt(...vol(b, 13), 1, 1, ORANGE); }
+        ovale(vx, 4, OR2);
+      });
+      const tourne = (t > .6 && t < 3.4) || (t > 11.2 && t < 14), bouge = ouvre > .01 && ouvre < .99, x = 82 - 17 * ouvre;
+      const b = (a % 1.047 + 1.047) % 1.047 + 2.6, m1 = vol(b, 14), m2 = vol(b + .55, 14);
+      bonhomme('adr', x, { f: 1, main: m1, main2: m2, penche: 1 + (tourne ? Math.sin(a * 3) : 0) + (bouge ? (t < 7 ? -2 : 2) : 0), clin: clin(e.t, 2), pieds: bouge ? marche((82 - x) * .37).map(([dx, dy]) => [dx * .8, dy * .7]) : [[-7, 0], [6, 0]] });
+
+      /* le carton de Maxime : bx son bord gauche, by son bord haut ; rd et rg, les rabats droit et gauche (0 ouvert, 1 fermé) */
+      const bx = 151, by = 95, lb = 20, rouvre = phase(t, 14.4, 15.5);
+      const rd = phase(t, 3.4, 4.6) - rouvre, rg = phase(t, 5, 6.4) - rouvre;
+      const bout = (h, sens, v) => { const w = mix(-.9, Math.PI, v); return [h - sens * Math.cos(w) * 9, by - Math.abs(Math.sin(w)) * 9]; };   // du dehors vers le dedans
+      const D1 = bout(bx + lb, -1, rd), G1 = bout(bx, 1, rg);
+      const cherche = phase(t, .2, 1.1) - phase(t, 1.2, 2), plonge = phase(t, 2, 2.8), porte = t > 1.1 && t < 2.8;
+      const lache = phase(t, 2.8, 3.4), appuie = phase(t, 6.6, 7.2) - phase(t, 13.6, 14.4);
+      const tape = appuie * Math.max(0, Math.sin(e.t * 5)) * (t < 9.6 ? 2 : 0), souffle = Math.sin(e.t * 1.4) * .5;
+      const haut = [164, mix(80, 90, plonge)], repos = [168, 92];
+      let main = t < 2.8 ? [mix(haut[0], 190, cherche), mix(haut[1], 96, cherche)] : [mix(mix(haut[0], D1[0], lache), repos[0], phase(t, 4.6, 5.2)), mix(mix(haut[1], D1[1], lache), repos[1], phase(t, 4.6, 5.2))];
+      const revient = phase(t, 15.4, 16);
+      if (t > 6.6) main = [mix(mix(repos[0], D1[0], rouvre), 164, revient), mix(mix(repos[1] - tape, D1[1], rouvre), 80, revient)];
+      const tient = phase(t, 4.4, 5), pousse = tient - phase(t, 6.4, 7) + phase(t, 13.8, 14.4) * (1 - phase(t, 15.5, 16));
+      const main2 = [mix(158, G1[0], pousse), mix(92 - tape, G1[1], pousse)];
+      if (porte) objet(() => { const [dx, dy] = main; pt(dx - 9, dy - 3, 11, 13, ORANGE); pt(dx - 9, dy - 3, 11, 2, OR2); pt(dx - 7, dy + 1, 6, 2, PAPIER); });
+      objet(() => {
+        pt(bx, by, lb, 110 - by, BOIS3); pt(bx, by, lb, 2, BOIS); pt(bx + 6, by + 6, 8, 4, PAPIER);
+        ligne(bx + lb - 1, by - 1, D1[0], D1[1], 2, BOIS); ligne(bx, by - 1, G1[0], G1[1], 2, BOIS);
+      });
+      bonhomme('max', 181, { f: -1, genoux: true, hanche: 14, pieds: [[-11, 0], [-8, 0]], main, main2, penche: -2 - 4 * pousse - 2 * appuie + 3 * cherche, tete: [0, 1 + souffle * .5 + tape * .4], clin: clin(e.t, 0) });
     },
     /* Comment ce site est fait : le portrait au pixel. */
     peintres(e) {
